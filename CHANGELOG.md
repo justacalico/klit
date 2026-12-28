@@ -1,9 +1,13 @@
 # Changelog
+All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
+
+- - -
 
 # 13.0.1
 - Fixed video and animated image playback stutter: hardware acceleration is enabled again on Linux and Windows, video output is decoded at display size, looping seeks back to the start instead of reopening the network stream, and GIF, animated WebP, and animated PNG files play through the native video player with static thumbnails in grids ([!95](https://gitlab.com/Openlyst/klit/-/merge_requests/95))
 
 # 13.0.0
+- Moved version bumps and release changelogs to Cocogitto, limited merge request and main-branch CI to verification, and reserved platform builds for version-tag releases ([!96](https://gitlab.com/Openlyst/klit/-/merge_requests/96))
 - Bumped version to 13.0.0 ([!93](https://gitlab.com/Openlyst/klit/-/merge_requests/93))
 
 # 12.0.0
