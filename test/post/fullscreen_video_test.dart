@@ -23,6 +23,8 @@ class MockHistoryClient extends Mock implements HistoryClient {}
 
 class MockVideoPlayer extends Mock implements VideoPlayer {}
 
+class MockVideoController extends Mock implements VideoController {}
+
 class MockCacheManager extends Mock implements BaseCacheManager {}
 
 class TestVideoService extends VideoService {
@@ -66,6 +68,7 @@ void main() {
   late MockClient mockClient;
   late MockHistoryClient mockHistories;
   late MockVideoPlayer player;
+  late MockVideoController videoController;
   late MockCacheManager cacheManager;
   late TestVideoService videoService;
   late Settings settings;
@@ -78,7 +81,10 @@ void main() {
 
   setUpAll(() {
     TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger
-        .setMockMethodCallHandler(SystemChannels.platform, (call) async => null);
+        .setMockMethodCallHandler(
+          SystemChannels.platform,
+          (call) async => null,
+        );
     registerFallbackValue(
       HistoryRequest(
         visitedAt: DateTime(2024),
@@ -104,6 +110,15 @@ void main() {
     when(() => mockClient.hasLogin).thenReturn(false);
 
     player = MockVideoPlayer();
+    videoController = MockVideoController();
+    when(() => videoController.player).thenReturn(player);
+    when(
+      () => videoController.setSize(
+        width: any(named: 'width'),
+        height: any(named: 'height'),
+      ),
+    ).thenAnswer((_) async {});
+    when(() => player.controller).thenReturn(videoController);
     when(() => player.state).thenReturn(
       const PlayerState(
         position: Duration(seconds: 10),

@@ -239,6 +239,30 @@ void main() {
     });
   });
 
+  group('PostTyping', () {
+    test('treats videos and GIFs as playable media', () {
+      expect(makePost(ext: 'mp4').type, PostType.video);
+      expect(makePost(ext: 'webm').type, PostType.video);
+      expect(makePost(ext: 'gif').type, PostType.video);
+      expect(
+        makePost(ext: 'webp', duration: 1.5).type,
+        PostType.video,
+      );
+      expect(
+        makePost(ext: 'png', duration: 1.5).type,
+        PostType.video,
+      );
+    });
+
+    test('keeps static images and Flash in their existing types', () {
+      expect(makePost().type, PostType.image);
+      expect(makePost(ext: 'png').type, PostType.image);
+      expect(makePost(ext: 'webp').type, PostType.image);
+      expect(makePost(ext: 'webp', duration: 0).type, PostType.image);
+      expect(makePost(ext: 'swf').type, PostType.unsupported);
+    });
+  });
+
   group('PostLinking', () {
     test('getPostLink returns the post route', () {
       expect(PostLinking.getPostLink(5), '/posts/5');

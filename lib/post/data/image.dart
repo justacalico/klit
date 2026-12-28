@@ -7,16 +7,25 @@ import 'package:kilt/shared/shared.dart';
 
 enum PostImageSize { preview, sample, file }
 
+String? postImageUrl(Post post, PostImageSize size) {
+  if (size == PostImageSize.sample &&
+      post.type == PostType.video &&
+      {'gif', 'webp', 'png'}.contains(post.ext)) {
+    return post.preview ?? post.sample;
+  }
+  return switch (size) {
+    PostImageSize.preview => post.preview,
+    PostImageSize.sample => post.sample,
+    PostImageSize.file => post.file,
+  };
+}
+
 Future<void> preloadPostImage({
   required BuildContext context,
   required Post post,
   required PostImageSize size,
 }) async {
-  final url = switch (size) {
-    PostImageSize.preview => post.preview,
-    PostImageSize.sample => post.sample,
-    PostImageSize.file => post.file,
-  };
+  final url = postImageUrl(post, size);
   if (post.type != PostType.image) return;
   if (url != null) {
     context.read<BaseCacheManager>().downloadFile(url);

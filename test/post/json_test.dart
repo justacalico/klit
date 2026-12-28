@@ -23,6 +23,7 @@ void main() {
           'meta': {
             'ext': 'jpg',
             'size': 500000,
+            'duration': 1.5,
           },
         },
         'tags': {
@@ -66,6 +67,7 @@ void main() {
       expect(post.height, 1080);
       expect(post.ext, 'jpg');
       expect(post.size, 500000);
+      expect(post.duration, 1.5);
       expect(post.variants, isNull);
       expect(post.tags['general'], ['fox', 'canine']);
       expect(post.tags['species'], ['dog']);
@@ -115,6 +117,7 @@ void main() {
       expect(post.height, 0);
       expect(post.ext, '');
       expect(post.size, 0);
+      expect(post.duration, isNull);
       expect(post.variants, isNull);
       expect(post.tags, isEmpty);
       expect(post.uploaderId, 100);
