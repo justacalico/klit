@@ -21,7 +21,7 @@ Future<void> initializeAppInfo() => AppInfo.initializePlatform(
   developer: 'OpenLyst',
   github: null,
   discord: null,
-  website: 'openlyst.ink',
+  website: 'gitlab.com/Openlyst/klit',
   kofi: null,
   email: null,
 );
@@ -178,8 +178,12 @@ Future<WindowManager?> initializeWindowManager() async {
   if ([Platform.isWindows, Platform.isLinux, Platform.isMacOS].any((e) => e)) {
     final manager = WindowManager.instance;
     await manager.ensureInitialized();
-    await manager.setMinimumSize(const Size(_kDesktopWindowMinWidth, _kDesktopWindowMinHeight));
-    await manager.setSize(const Size(_kDesktopWindowWidth, _kDesktopWindowHeight));
+    await manager.setMinimumSize(
+      const Size(_kDesktopWindowMinWidth, _kDesktopWindowMinHeight),
+    );
+    await manager.setSize(
+      const Size(_kDesktopWindowWidth, _kDesktopWindowHeight),
+    );
     await manager.center();
     return manager;
   }

@@ -7,18 +7,9 @@ on:
   pull_request:
     branches: [main]
   workflow_dispatch:
-    inputs:
-      build_all:
-        description: 'Build all platforms in a manual verification build'
-        type: boolean
-        default: false
-      create_release:
-        description: 'Publish a release from this manual build'
-        type: boolean
-        default: false
 
 permissions:
-  contents: write
+  contents: read
   actions: read
   pull-requests: write
 
@@ -32,41 +23,35 @@ concurrency:
 jobs:
   setup:
     name: Setup build matrix
-    if: (github.event_name == 'workflow_dispatch' && (inputs.build_all == true || inputs.build_all == 'true' || inputs.create_release == true || inputs.create_release == 'true')) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     outputs:
-      build_all: ${{ steps.matrix.outputs.build_all }}
       matrix: ${{ steps.matrix.outputs.matrix }}
     steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate release tag
+        shell: bash
+        run: |
+          VERSION=$(grep '^version:' pubspec.yaml | sed 's/version: //g' | cut -d'+' -f1)
+          if [ "${{ github.ref_name }}" != "v$VERSION" ]; then
+            echo "Tag ${{ github.ref_name }} does not match pubspec version $VERSION" >&2
+            exit 1
+          fi
+
       - name: Determine build matrix
         id: matrix
         shell: bash
         run: |
-          if [ -n "${{ inputs.build_all }}" ]; then
-            BUILD_ALL="${{ inputs.build_all }}"
-          elif [[ "${{ github.ref }}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            BUILD_ALL="true"
-          else
-            BUILD_ALL="false"
-          fi
-          if [ "${{ inputs.create_release }}" = "true" ]; then
-            BUILD_ALL="true"
-          fi
-          echo "build_all=$BUILD_ALL" >> "$GITHUB_OUTPUT"
-
-          if [ "$BUILD_ALL" = "true" ]; then
-            targets='[
-              {"target":"android","os":"ubuntu-latest","artifact":"kilt-android"},
-              {"target":"linux-x64","os":"ubuntu-latest","artifact":"kilt-linux-x64"},
-              {"target":"linux-arm64","os":"ubuntu-24.04-arm","artifact":"kilt-linux-arm64"},
-              {"target":"windows","os":"windows-latest","artifact":"kilt-windows"},
-              {"target":"macos","os":"macos-latest","artifact":"kilt-macos"},
-              {"target":"ios","os":"macos-latest","artifact":"kilt-ios"}
-            ]'
-            matrix=$(echo "$targets" | jq -c '{include: .}')
-          else
-            matrix='{"include":[]}'
-          fi
+          targets='[
+            {"target":"android","os":"ubuntu-latest","artifact":"kilt-android"},
+            {"target":"linux-x64","os":"ubuntu-latest","artifact":"kilt-linux-x64"},
+            {"target":"linux-arm64","os":"ubuntu-24.04-arm","artifact":"kilt-linux-arm64"},
+            {"target":"windows","os":"windows-latest","artifact":"kilt-windows"},
+            {"target":"macos","os":"macos-latest","artifact":"kilt-macos"},
+            {"target":"ios","os":"macos-latest","artifact":"kilt-ios"}
+          ]'
+          matrix=$(echo "$targets" | jq -c '{include: .}')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
 
   verify:
@@ -89,7 +74,16 @@ jobs:
           sudo install -m 755 /tmp/cog/x86_64-unknown-linux-musl/cog /usr/local/bin/cog
 
       - name: Check commits
-        run: cog check --from-latest-tag --ignore-merge-commits
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ] || { [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ github.ref }}" != "refs/heads/main" ]; }; then
+            git fetch origin main:refs/remotes/origin/main
+            RANGE="origin/main..HEAD"
+          elif [ "${{ github.event_name }}" = "push" ] && [ "${{ github.event.before }}" != "0000000000000000000000000000000000000000" ]; then
+            RANGE="${{ github.event.before }}..HEAD"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+          cog check --ignore-merge-commits "$RANGE"
 
       - uses: subosito/flutter-action@v2
         with:
@@ -220,7 +214,7 @@ jobs:
   build:
     name: Build ${{ matrix.target }}
     needs: setup
-    if: needs.setup.outputs.build_all == 'true'
+    if: needs.setup.result == 'success'
     runs-on: ${{ matrix.os }}
     timeout-minutes: 90
     continue-on-error: false
@@ -648,7 +642,7 @@ jobs:
     name: Release
     runs-on: ubuntu-latest
     needs: [setup, build, verify]
-    if: ${{ !cancelled() && needs.build.result == 'success' && needs.verify.result == 'success' && needs.setup.outputs.build_all == 'true' && ((github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (github.ref == 'refs/heads/main' && github.event_name == 'workflow_dispatch' && (inputs.create_release == true || inputs.create_release == 'true'))) }}
+    if: ${{ !cancelled() && needs.build.result == 'success' && needs.verify.result == 'success' && github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') }}
     permissions:
       contents: write
     outputs:
@@ -670,29 +664,11 @@ jobs:
       - name: Determine release tag
         id: meta
         run: |
-          if [ "${{ github.ref_type }}" = "tag" ]; then
-            echo "release_tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
-          else
-            echo "release_tag=v${{ steps.version.outputs.version }}" >> "$GITHUB_OUTPUT"
+          if [ "${{ github.ref_name }}" != "v${{ steps.version.outputs.version }}" ]; then
+            echo "Tag ${{ github.ref_name }} does not match pubspec version ${{ steps.version.outputs.version }}" >&2
+            exit 1
           fi
-
-      - name: Create version tag
-        if: ${{ github.event_name == 'workflow_dispatch' && inputs.create_release == true }}
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git fetch --tags --force
-          TAG="${{ steps.meta.outputs.release_tag }}"
-          if git rev-parse "$TAG" >/dev/null 2>&1; then
-            echo "Tag $TAG already exists at $(git rev-parse "$TAG")"
-            if [ "$(git rev-parse "$TAG")" != "$GITHUB_SHA" ]; then
-              echo "Tag $TAG exists on a different commit, not overwriting" >&2
-              exit 1
-            fi
-          else
-            git tag "$TAG" "$GITHUB_SHA"
-            git push origin "$TAG"
-          fi
+          echo "release_tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
 
       - name: Download all artifacts
         uses: actions/download-artifact@v4
@@ -704,6 +680,21 @@ jobs:
           mkdir -p release-assets
           find artifacts -type f \( -name "*.apk" -o -name "*.aab" -o -name "*.tar.gz" -o -name "*.zip" -o -name "*.ipa" -o -name "*.exe" -o -name "*.deb" -o -name "*.rpm" -o -name "*.AppImage" \) -exec cp {} release-assets/ \;
           ls -la release-assets/
+
+      - name: Build AltStore source
+        run: |
+          IPA=$(find release-assets -maxdepth 1 -name '*.ipa' | head -n1)
+          if [ -z "$IPA" ]; then
+            echo "No iOS IPA artifact found" >&2
+            exit 1
+          fi
+          IPA_NAME=$(basename "$IPA")
+          python3 scripts/build-altstore-source.py \
+            --ipa "$IPA" \
+            --download-url "https://gitlab.com/Openlyst/klit/-/releases/${{ steps.meta.outputs.release_tag }}/downloads/$IPA_NAME" \
+            --version "${{ steps.version.outputs.version }}" \
+            --date "${{ steps.version.outputs.build_date }}" \
+            --output release-assets/altstore.json
 
       - name: Generate SHA256 checksums
         working-directory: release-assets
@@ -730,7 +721,7 @@ jobs:
             - Linux arm64: zip + deb + rpm + AppImage
             - Windows: zip + installer
             - macOS: zip (unsigned)
-            - iOS: IPA (unsigned)
+            - iOS: IPA (unsigned) + AltStore source
 
             ### Verification
             SHA256 checksums are in `SHA256SUMS.txt`. Verify with:

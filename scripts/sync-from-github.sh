@@ -42,7 +42,14 @@ fi
 
 # Generate checksums.
 cd release-assets
-sha256sum -- * > "$PROJECT_DIR/SHA256SUMS.txt"
+files=()
+for file in *; do
+  if [ "$file" = "SHA256SUMS.txt" ]; then
+    continue
+  fi
+  files+=("$file")
+done
+sha256sum -- "${files[@]}" > "$PROJECT_DIR/SHA256SUMS.txt"
 cd "$PROJECT_DIR"
 cp SHA256SUMS.txt release-assets/
 
@@ -67,9 +74,13 @@ fi
 
 # Mirror to a GitLab release. The tag is kept the same as GitHub.
 # glab in CI will use CI_JOB_TOKEN when GLAB_ENABLE_CI_AUTOLOGIN is set.
+RELEASE_BODY=$(gh release view "$RELEASE_TAG" -R "$GITHUB_REPO" --json body -q .body 2>/dev/null || true)
+if [ -z "$RELEASE_BODY" ]; then
+  RELEASE_BODY="Mirrored from the GitHub release."
+fi
 glab release create "$RELEASE_TAG" \
   --name "Kilt $RELEASE_TAG" \
-  --notes "Mirrored from the GitHub release." \
+  --notes "$RELEASE_BODY" \
   --ref "$RELEASE_COMMIT" \
   --use-package-registry \
   "$PROJECT_DIR/release-assets"/*

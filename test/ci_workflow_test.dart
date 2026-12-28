@@ -5,41 +5,97 @@ import 'dart:io';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
-  test('platform builds only run for releases', () {
+  test('platform builds only run for version tag releases', () {
     final workflow = File('.github/workflows/build.yml').readAsStringSync();
 
-    expect(workflow, contains('        default: false\n      create_release:'));
+    expect(workflow, contains('  workflow_dispatch:\n\npermissions:'));
     expect(
       workflow,
       contains(
-        r'elif [[ "${{ github.ref }}" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then',
+        "if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')",
       ),
     );
-    expect(
-      workflow,
-      contains(
-        "if: (github.event_name == 'workflow_dispatch' && (inputs.build_all == true || inputs.build_all == 'true' || inputs.create_release == true || inputs.create_release == 'true')) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))",
-      ),
-    );
-    expect(workflow, contains("if: needs.setup.outputs.build_all == 'true'"));
+    expect(workflow, contains("if: needs.setup.result == 'success'"));
+    expect(workflow, isNot(contains('build_all')));
+    expect(workflow, isNot(contains('inputs.build_all')));
+    expect(workflow, isNot(contains('inputs.create_release')));
+    expect(workflow, isNot(contains('Create version tag')));
     expect(workflow, isNot(contains('schedule:')));
     expect(workflow, isNot(contains('cron:')));
     expect(workflow, isNot(contains('nightly')));
     expect(workflow, contains('FLUTTER_VERSION: "3.47.7"'));
+    expect(workflow, contains('RANGE="origin/main..HEAD"'));
+    expect(workflow, isNot(contains('origin/main...HEAD')));
   });
 
-  test('merge requests only trigger verification', () {
+  test('release tags must match the pubspec version', () {
+    final workflow = File('.github/workflows/build.yml').readAsStringSync();
+
+    expect(workflow, contains('does not match pubspec version'));
+    expect(
+      workflow,
+      contains(
+        r'echo "release_tag=${{ github.ref_name }}" >> "$GITHUB_OUTPUT"',
+      ),
+    );
+  });
+
+  test('altstore source generation is part of release assets', () {
+    final workflow = File('.github/workflows/build.yml').readAsStringSync();
+    final altstore = workflow.indexOf('Build AltStore source');
+    final checksums = workflow.indexOf('Generate SHA256 checksums');
+
+    expect(altstore, greaterThan(0));
+    expect(checksums, greaterThan(altstore));
+    expect(workflow, contains('scripts/build-altstore-source.py'));
+    expect(workflow, contains('release-assets/altstore.json'));
+  });
+
+  test('merge requests and main only trigger verification', () {
     final gitlab = File('.gitlab-ci.yml').readAsStringSync();
     final trigger = File('scripts/trigger-github-build.sh').readAsStringSync();
 
+    expect(gitlab, contains('  - verify\n'));
+    expect(gitlab, contains('github-main-verify:'));
+    expect(gitlab, contains('github-tag-verify:'));
     expect(gitlab, contains('github-mr-verify:'));
+    expect(gitlab, contains('stage: verify'));
+    expect(
+      gitlab,
+      contains('sh scripts/setup-ssh-key.sh GITHUB_SSH_PRIVATE_KEY github.com'),
+    );
+    expect(gitlab, contains('needs: [github-main-verify]'));
+    expect(gitlab, isNot(contains('github-dispatch:')));
+    expect(gitlab, isNot(contains('build_all')));
+    expect(gitlab, isNot(contains('create_release')));
     expect(
       gitlab,
       contains(
-        r'bash scripts/trigger-github-build.sh "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" false false "$CI_COMMIT_SHA"',
+        r'bash scripts/trigger-github-build.sh "$CI_MERGE_REQUEST_SOURCE_BRANCH_NAME" "$CI_COMMIT_SHA"',
       ),
     );
-    expect(trigger, contains(r'BUILD_ALL="${2:-false}"'));
+    expect(trigger, isNot(contains('BUILD_ALL')));
+    expect(trigger, isNot(contains('CREATE_RELEASE')));
+    expect(trigger, isNot(contains('-F build_all')));
+    expect(trigger, isNot(contains('-F create_release')));
+  });
+
+  test('android uses the Flutter template toolchain versions', () {
+    final wrapper = File(
+      'android/gradle/wrapper/gradle-wrapper.properties',
+    ).readAsStringSync();
+    final settings = File('android/settings.gradle.kts').readAsStringSync();
+    final root = File('android/build.gradle.kts').readAsStringSync();
+
+    expect(wrapper, contains('gradle-9.3.1-all.zip'));
+    expect(settings, contains('com.android.application'));
+    expect(settings, contains('version "9.1.0"'));
+    expect(settings, contains('org.jetbrains.kotlin.android'));
+    expect(settings, contains('version "2.4.0"'));
+    expect(root, contains('camera_android_camerax'));
+    expect(root, contains('androidx.concurrent:concurrent-futures'));
+    expect(root, contains('file_picker'));
+    expect(root, contains('KotlinAndroidProjectExtension'));
   });
 
   test('cocogitto owns version bumps and changelogs', () {
@@ -61,6 +117,31 @@ void main() {
     expect(autoRelease, contains('cog bump --auto --hook-profile ci'));
     expect(autoRelease, contains('git push -o ci.skip origin HEAD:main'));
     expect(changelog, contains('\n- - -\n'));
+  });
+
+  test('gitlab releases keep the github release notes', () {
+    final sync = File('scripts/sync-from-github.sh').readAsStringSync();
+
+    expect(sync, contains('--json body -q .body'));
+    expect(sync, contains(r'--notes "$RELEASE_BODY"'));
+    expect(sync, contains(r'if [ "$file" = "SHA256SUMS.txt" ]; then'));
+  });
+
+  test('retired services and nightly automation are absent', () {
+    final files = [
+      '.github/workflows/build.yml',
+      '.gitlab-ci.yml',
+      'README.md',
+      'lib/app/data/initialize.dart',
+      'lib/settings/data/client.dart',
+    ];
+
+    for (final file in files) {
+      final contents = File(file).readAsStringSync();
+      expect(contents, isNot(contains('openlyst.ink')), reason: file);
+      expect(contents, isNot(contains('Self21')), reason: file);
+      expect(contents, isNot(contains('self21')), reason: file);
+    }
   });
 
   test(
