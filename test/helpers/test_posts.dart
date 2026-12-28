@@ -10,6 +10,7 @@ Post makePost({
   int height = 800,
   String ext = 'jpg',
   int size = 500000,
+  double? duration,
   Map<String, String?>? variants,
   Map<String, List<String>> tags = const {
     'general': ['fox', 'canine'],
@@ -42,6 +43,7 @@ Post makePost({
     height: height,
     ext: ext,
     size: size,
+    duration: duration,
     variants: variants,
     tags: tags,
     uploaderId: uploaderId,

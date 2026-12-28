@@ -17,6 +17,7 @@ abstract class Post with _$Post {
     required int height,
     required String ext,
     required int size,
+    double? duration,
     required Map<String, String?>? variants,
     required Map<String, List<String>> tags,
     required int uploaderId,

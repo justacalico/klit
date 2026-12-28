@@ -146,6 +146,14 @@ extension PostTyping on Post {
     switch (ext) {
       case 'mp4':
       case 'webm':
+      case 'gif':
+        if (PlatformCapabilities.hasVideos) {
+          return PostType.video;
+        }
+        return PostType.unsupported;
+      case 'webp':
+      case 'png':
+        if ((duration ?? 0) <= 0) return PostType.image;
         if (PlatformCapabilities.hasVideos) {
           return PostType.video;
         }
@@ -181,7 +189,11 @@ extension PostVideoPlaying on Post {
     if (variants != null && variants!.isNotEmpty) {
       for (final MapEntry(:key, :value) in variants!.entries) {
         if (value == null) continue;
-        if (!value.endsWith('mp4') && !value.endsWith('webm')) continue;
+        if (!value.endsWith('mp4') &&
+            !value.endsWith('webm') &&
+            !value.endsWith('gif')) {
+          continue;
+        }
         final dimensions = key.split('x').map(int.parse).toList();
         final pixelSize = dimensions[0] * dimensions[1];
         final difference = (target.pixels - pixelSize).abs();

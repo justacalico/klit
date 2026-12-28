@@ -1,5 +1,8 @@
 # Changelog
 
+# 13.0.1
+- Fixed video and animated image playback stutter: hardware acceleration is enabled again on Linux and Windows, video output is decoded at display size, looping seeks back to the start instead of reopening the network stream, and GIF, animated WebP, and animated PNG files play through the native video player with static thumbnails in grids ([!95](https://gitlab.com/Openlyst/klit/-/merge_requests/95))
+
 # 13.0.0
 - Bumped version to 13.0.0 ([!93](https://gitlab.com/Openlyst/klit/-/merge_requests/93))
 

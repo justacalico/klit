@@ -19,6 +19,7 @@ abstract final class E621Post {
       height: post('files', 'original').letOrNull((original) => original('height').asIntOrNull()) ?? 0,
       ext: post('files', 'meta').letOrNull((meta) => meta('ext').asStringOrNull()) ?? '',
       size: post('files', 'meta').letOrNull((meta) => meta('size').asIntOrNull()) ?? 0,
+      duration: post('files', 'meta').letOrNull((meta) => meta('duration').asDoubleOrNull()),
       variants: post('files', 'video').letOrNull((video) {
         if (video('has').asBoolOrNull() != true) return null;
         final result = <String, String?>{};

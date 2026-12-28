@@ -7,6 +7,7 @@ import 'package:flutter_sub/flutter_sub.dart';
 import 'package:kilt/post/post.dart';
 import 'package:kilt/settings/settings.dart';
 import 'package:kilt/shared/shared.dart';
+import 'package:media_kit/media_kit.dart';
 import 'package:rxdart/rxdart.dart';
 
 class VideoButton extends StatelessWidget {
@@ -594,6 +595,126 @@ class PostVideoRouteState extends State<PostVideoRoute>
   Widget build(BuildContext context) => widget.child;
 }
 
+Size? videoOutputSize({
+  required double width,
+  required double height,
+  required double devicePixelRatio,
+}) {
+  if (!width.isFinite ||
+      !height.isFinite ||
+      !devicePixelRatio.isFinite ||
+      width <= 0 ||
+      height <= 0 ||
+      devicePixelRatio <= 0) {
+    return null;
+  }
+  final outputWidth = (width * devicePixelRatio).round();
+  final outputHeight = (height * devicePixelRatio).round();
+  if (outputWidth <= 0 || outputHeight <= 0) return null;
+  return Size(outputWidth.toDouble(), outputHeight.toDouble());
+}
+
+class VideoOutputSize extends StatefulWidget {
+  const VideoOutputSize({
+    super.key,
+    required this.controller,
+    required this.width,
+    required this.height,
+    required this.child,
+  });
+
+  final VideoController controller;
+  final double width;
+  final double height;
+  final Widget child;
+
+  @override
+  State<VideoOutputSize> createState() => _VideoOutputSizeState();
+}
+
+class _VideoOutputSizeState extends State<VideoOutputSize> {
+  Size? _outputSize;
+  Size? _pendingSize;
+  Timer? _resizeTimer;
+  StreamSubscription<VideoParams>? _videoParamsSubscription;
+
+  @override
+  void initState() {
+    super.initState();
+    _listenToVideoParams();
+  }
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _updateSize();
+  }
+
+  @override
+  void didUpdateWidget(covariant VideoOutputSize oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      _outputSize = null;
+      _pendingSize = null;
+      _resizeTimer?.cancel();
+      _listenToVideoParams();
+    }
+    if (oldWidget.controller != widget.controller ||
+        oldWidget.width != widget.width ||
+        oldWidget.height != widget.height) {
+      _updateSize();
+    }
+  }
+
+  void _listenToVideoParams() {
+    _videoParamsSubscription?.cancel();
+    _videoParamsSubscription = widget.controller.player.stream.videoParams
+        .listen((_) {
+          final size = _outputSize;
+          if (size != null) _setSize(size);
+        });
+  }
+
+  void _setSize(Size size) {
+    widget.controller
+        .setSize(width: size.width.round(), height: size.height.round())
+        .ignore();
+  }
+
+  void _updateSize() {
+    final size = videoOutputSize(
+      width: widget.width,
+      height: widget.height,
+      devicePixelRatio: MediaQuery.devicePixelRatioOf(context),
+    );
+    if (size == null || size == _outputSize) return;
+    if (_outputSize == null) {
+      _outputSize = size;
+      _setSize(size);
+      return;
+    }
+    _pendingSize = size;
+    _resizeTimer?.cancel();
+    _resizeTimer = Timer(const Duration(milliseconds: 150), () {
+      if (!mounted) return;
+      final pending = _pendingSize;
+      if (pending == null || pending == _outputSize) return;
+      _outputSize = pending;
+      _setSize(pending);
+    });
+  }
+
+  @override
+  void dispose() {
+    _resizeTimer?.cancel();
+    _videoParamsSubscription?.cancel();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => widget.child;
+}
+
 class PostVideoWidget extends StatelessWidget {
   const PostVideoWidget({super.key, required this.post});
 
@@ -613,42 +734,47 @@ class PostVideoWidget extends StatelessWidget {
       );
     }
 
-    return SubStream<bool>(
-      create: () => player.initialized,
-      keys: [player],
-      builder: (context, snapshot) {
-        final initialized = snapshot.data ?? player.isInitialized;
-        if (!initialized) return placeholder();
-        final aspectRatio = post.width / post.height;
-        return AspectRatio(
-          aspectRatio: aspectRatio,
-          child: LayoutBuilder(
-            builder: (context, constraints) {
-              var w = constraints.maxWidth;
-              var h = constraints.maxHeight;
-              if (!w.isFinite || !h.isFinite || w <= 0 || h <= 0) {
-                final size = MediaQuery.sizeOf(context);
-                final maxW = size.width.isFinite ? size.width : 1920.0;
-                final maxH = size.height.isFinite ? size.height : 1080.0;
-                if (maxW / aspectRatio <= maxH) {
-                  w = maxW;
-                  h = maxW / aspectRatio;
-                } else {
-                  h = maxH;
-                  w = maxH * aspectRatio;
-                }
-              }
-              if (w < 2 || h < 2) return placeholder();
-              return Video(
-                controller: player.controller,
-                width: w,
-                height: h,
-                controls: null,
-              );
-            },
-          ),
-        );
-      },
+    final aspectRatio = post.width / post.height;
+    return AspectRatio(
+      aspectRatio: aspectRatio,
+      child: LayoutBuilder(
+        builder: (context, constraints) {
+          var w = constraints.maxWidth;
+          var h = constraints.maxHeight;
+          if (!w.isFinite || !h.isFinite || w <= 0 || h <= 0) {
+            final size = MediaQuery.sizeOf(context);
+            final maxW = size.width.isFinite ? size.width : 1920.0;
+            final maxH = size.height.isFinite ? size.height : 1080.0;
+            if (maxW / aspectRatio <= maxH) {
+              w = maxW;
+              h = maxW / aspectRatio;
+            } else {
+              h = maxH;
+              w = maxH * aspectRatio;
+            }
+          }
+          if (w < 2 || h < 2) return placeholder();
+          return VideoOutputSize(
+            controller: player.controller,
+            width: w,
+            height: h,
+            child: SubStream<bool>(
+              create: () => player.initialized,
+              keys: [player],
+              builder: (context, snapshot) {
+                final initialized = snapshot.data ?? player.isInitialized;
+                if (!initialized) return placeholder();
+                return Video(
+                  controller: player.controller,
+                  width: w,
+                  height: h,
+                  controls: null,
+                );
+              },
+            ),
+          );
+        },
+      ),
     );
   }
 }

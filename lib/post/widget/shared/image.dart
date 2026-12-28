@@ -155,13 +155,7 @@ class RawPostImageWidget extends StatelessWidget {
       );
     }
 
-    final url =
-        switch (size) {
-          PostImageSize.preview => post.preview,
-          PostImageSize.sample => post.sample,
-          PostImageSize.file => post.file!,
-        } ??
-        post.file!;
+    final url = postImageUrl(post, size) ?? post.file!;
     final dimensions = Size(post.width.toDouble(), post.height.toDouble());
 
     final aspectRatio = dimensions.width / dimensions.height;
