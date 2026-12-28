@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+VERSION="${1:?version is required}"
+
+build=1
+if grep -q '^version: .*+' pubspec.yaml; then
+  build=$(grep '^version: ' pubspec.yaml | sed 's/.*+//')
+  build=$((build + 1))
+fi
+
+sed -i "s/^version: .*/version: ${VERSION}+${build}/" pubspec.yaml
+
+if ! grep -q "^version: ${VERSION}+${build}" pubspec.yaml; then
+  echo "pubspec.yaml version was not updated" >&2
+  exit 1
+fi
