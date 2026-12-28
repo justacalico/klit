@@ -18,7 +18,7 @@ void main() {
     expect(
       workflow,
       contains(
-        "if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))",
+        "if: (github.event_name == 'workflow_dispatch' && (inputs.build_all == true || inputs.build_all == 'true' || inputs.create_release == true || inputs.create_release == 'true')) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))",
       ),
     );
     expect(workflow, contains("if: needs.setup.outputs.build_all == 'true'"));

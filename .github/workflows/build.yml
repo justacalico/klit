@@ -32,7 +32,7 @@ concurrency:
 jobs:
   setup:
     name: Setup build matrix
-    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
+    if: (github.event_name == 'workflow_dispatch' && (inputs.build_all == true || inputs.build_all == 'true' || inputs.create_release == true || inputs.create_release == 'true')) || (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v'))
     runs-on: ubuntu-latest
     outputs:
       build_all: ${{ steps.matrix.outputs.build_all }}
