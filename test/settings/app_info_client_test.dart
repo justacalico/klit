@@ -129,6 +129,20 @@ void main() {
       );
     });
 
+    test('sorts versioned releases newest first', () async {
+      final body = [
+        ..._gitlabReleases(),
+        ..._gitlabReleases(version: '12.0.0'),
+      ];
+      final client = await _client(body: body);
+      final versions = await client.getVersions(force: true);
+
+      expect(
+        versions.map((release) => release.version),
+        [Version.parse('12.0.0'), Version.parse('11.0.0')],
+      );
+    });
+
     test('uses the release description for the version description', () async {
       final client = await _client(
         body: _gitlabReleases(description: 'changelog text'),

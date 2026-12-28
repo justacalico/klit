@@ -74,6 +74,7 @@ class AppInfoClient {
       if (releases.isEmpty) {
         throw PickException('No versioned GitLab releases found');
       }
+      releases.sort((a, b) => b.version.compareTo(a.version));
       return releases;
     } on PickException catch (e) {
       throw AppUpdaterException(
