@@ -25,6 +25,7 @@ void main() {
     expect(workflow, isNot(contains('schedule:')));
     expect(workflow, isNot(contains('cron:')));
     expect(workflow, isNot(contains('nightly')));
+    expect(workflow, contains('FLUTTER_VERSION: "3.47.7"'));
   });
 
   test('merge requests only trigger verification', () {

@@ -23,7 +23,7 @@ permissions:
   pull-requests: write
 
 env:
-  FLUTTER_CHANNEL: stable
+  FLUTTER_VERSION: "3.47.7"
 
 concurrency:
   group: ci-${{ github.ref }}-${{ github.event_name }}
@@ -93,7 +93,7 @@ jobs:
 
       - uses: subosito/flutter-action@v2
         with:
-          channel: ${{ env.FLUTTER_CHANNEL }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Flutter doctor
@@ -260,13 +260,13 @@ jobs:
       - uses: subosito/flutter-action@v2
         if: matrix.target != 'linux-arm64'
         with:
-          channel: ${{ env.FLUTTER_CHANNEL }}
+          flutter-version: ${{ env.FLUTTER_VERSION }}
           cache: true
 
       - name: Install Flutter manually (ARM64)
         if: matrix.target == 'linux-arm64'
         run: |
-          git clone --depth 1 -b stable https://github.com/flutter/flutter.git "$HOME/flutter"
+          git clone --depth 1 --branch "${{ env.FLUTTER_VERSION }}" https://github.com/flutter/flutter.git "$HOME/flutter"
           echo "$HOME/flutter/bin" >> "$GITHUB_PATH"
           echo "PUB_CACHE=$HOME/.pub-cache" >> "$GITHUB_ENV"
 
