@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. See [conven
 - - -
 
 # 13.0.0
-- Moved version bumps and release changelogs to Cocogitto, limited merge request and main-branch CI to verification, and reserved platform builds for version-tag releases
+- Moved version bumps and release changelogs to Cocogitto, limited merge request and main-branch CI to verification, and reserved platform builds for version-tag releases ([!96](https://gitlab.com/Openlyst/klit/-/merge_requests/96))
 - Bumped version to 13.0.0 ([!93](https://gitlab.com/Openlyst/klit/-/merge_requests/93))
 
 # 12.0.0
