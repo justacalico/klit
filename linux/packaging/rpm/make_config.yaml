@@ -4,9 +4,9 @@ summary: E621/E926-compatible browser client
 group: Applications/Internet
 vendor: Openlyst
 packager: Openlyst
-packagerEmail: contact@openlyst.ink
+packagerEmail: 10446823-HttpAnimations@users.noreply.gitlab.com
 license: GPL-3.0
-url: https://openlyst.ink/apps/kilt
+url: https://gitlab.com/Openlyst/klit
 generic_name: E621 Browser
 keywords:
   - e621

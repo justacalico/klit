@@ -9,9 +9,7 @@ REPO="justacalico/klit"
 WORKFLOW="build.yml"
 
 REF="${1:-main}"
-BUILD_ALL="${2:-false}"
-CREATE_RELEASE="${3:-false}"
-PUSH_REF="${4:-HEAD}"
+PUSH_REF="${2:-HEAD}"
 
 BASE_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 
@@ -46,13 +44,11 @@ update_comment() {
 # Post the initial "in progress" MR comment.
 update_comment start
 
-echo "Triggering GitHub workflow: $WORKFLOW @ $REF (build_all=$BUILD_ALL, create_release=$CREATE_RELEASE)"
+echo "Triggering GitHub verify workflow: $WORKFLOW @ $REF"
 # Record the dispatch time (minus a clock-skew margin) so the run lookup can
 # ignore older runs for the same commit.
 TRIGGER_TS=$(date -u -d "@$(( $(date +%s) - 120 ))" +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u +%Y-%m-%dT%H:%M:%SZ)
-if ! gh workflow run "$WORKFLOW" -R "$REPO" --ref "$REF" \
-  -F build_all="$BUILD_ALL" \
-  -F create_release="$CREATE_RELEASE"; then
+if ! gh workflow run "$WORKFLOW" -R "$REPO" --ref "$REF"; then
   echo "Failed to trigger GitHub workflow" >&2
   update_comment finish failure
   exit 1

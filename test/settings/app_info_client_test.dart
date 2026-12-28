@@ -11,65 +11,68 @@ import 'package:kilt/settings/settings.dart';
 import 'package:pub_semver/pub_semver.dart';
 
 class _StubAdapter implements HttpClientAdapter {
-  _StubAdapter(this.body, {this.statusCode = 200});
+  _StubAdapter(this.body, {this.statusCode = 200, this.requests});
 
   final Object body;
   final int statusCode;
+  final List<String>? requests;
 
   @override
   Future<ResponseBody> fetch(
     RequestOptions options,
     Stream<Uint8List>? requestStream,
     Future<void>? cancelFuture,
-  ) async => ResponseBody.fromString(
-    body is String ? body as String : json.encode(body),
-    statusCode,
-    headers: {
-      Headers.contentTypeHeader: ['application/json'],
-    },
-  );
+  ) async {
+    requests?.add(options.uri.toString());
+    return ResponseBody.fromString(
+      body is String ? body as String : json.encode(body),
+      statusCode,
+      headers: {
+        Headers.contentTypeHeader: ['application/json'],
+      },
+    );
+  }
 
   @override
   void close({bool force = false}) {}
 }
 
-Map<String, Object?> _apiResponse({
+Map<String, Object?> _asset(String name, String version) => {
+  'name': name,
+  'url':
+      'https://gitlab.com/api/v4/projects/Openlyst%2Fklit/packages/generic/release-assets/v$version/$name',
+  'direct_asset_url':
+      'https://gitlab.com/Openlyst/klit/-/releases/v$version/downloads/$name',
+};
+
+List<Map<String, Object?>> _gitlabReleases({
   String version = '11.0.0',
-  String? date = '2026-08-27',
+  String? date = '2026-08-27T00:00:00Z',
   String description = '',
-  bool downloadsDisabled = false,
-}) => {
-  'success': true,
-  'appName': 'Kilt',
-  'appSlug': 'kilt',
-  'data': {
-    'version': version,
-    'date': date,
-    'localizedDescription': description,
-    'platforms': ['iOS', 'macOS', 'Windows', 'Linux', 'Android', 'Web'],
-    'downloadsDisabled': downloadsDisabled,
-    'downloads': {
-      'iOS': 'https://example.com/kilt.ipa',
-      'Android': {'apk': 'https://example.com/kilt.apk'},
-      'macOS': {
-        'x86_64': 'https://example.com/kilt-macos-x64.zip',
-        'arm64': 'https://example.com/kilt-macos-arm64.zip',
-        'universal': 'https://example.com/kilt-macos.zip',
-      },
-      'Windows': {
-        'zip': {'x86_64': 'https://example.com/kilt-win-x64.zip'},
-        'exe': {'x86_64': 'https://example.com/kilt-win-x64.exe'},
-      },
-      'Linux': {
-        'zip': {'x86_64': 'https://example.com/kilt-linux-x64.zip'},
-        'appimage': {
-          'x86_64': 'https://example.com/kilt-linux-x64.AppImage',
-        },
-        'deb': {'x86_64': 'https://example.com/kilt-linux-x64.deb'},
-      },
+  bool includeAssets = true,
+}) => [
+  {
+    'tag_name': 'v$version',
+    'name': 'Kilt v$version',
+    'description': description,
+    'released_at': date,
+    'assets': {
+      'links': [
+        if (includeAssets) ...[
+          _asset('kilt-ios-$version-2026-08-27.ipa', version),
+          _asset('kilt-$version-2026-08-27.apk', version),
+          _asset('kilt-macos-$version-2026-08-27.zip', version),
+          _asset('kilt-windows-x64-$version-2026-08-27-setup.exe', version),
+          _asset('kilt-windows-x64-$version-2026-08-27.zip', version),
+          _asset('kilt-linux-x86_64-$version-2026-08-27.AppImage', version),
+          _asset('kilt-linux-amd64-$version-2026-08-27.deb', version),
+          _asset('kilt-linux-amd64-$version-2026-08-27.rpm', version),
+          _asset('kilt-linux-x64-$version-2026-08-27.zip', version),
+        ],
+      ],
     },
   },
-};
+];
 
 Future<AppInfoClient> _client({
   Object? body,
@@ -77,12 +80,13 @@ Future<AppInfoClient> _client({
   String version = '10.0.0',
   String buildNumber = '1',
   Source source = Source.UNKNOWN,
+  List<String>? requests,
 }) async {
   await AppInfo.initializeMock(
     developer: 'OpenLyst',
     github: null,
     discord: null,
-    website: 'openlyst.ink',
+    website: 'gitlab.com/Openlyst/klit',
     kofi: null,
     email: null,
     appName: 'Kilt',
@@ -92,13 +96,17 @@ Future<AppInfoClient> _client({
     source: source,
   );
   final dio = Dio()
-    ..httpClientAdapter = _StubAdapter(body ?? _apiResponse(), statusCode: statusCode);
+    ..httpClientAdapter = _StubAdapter(
+      body ?? _gitlabReleases(),
+      statusCode: statusCode,
+      requests: requests,
+    );
   return AppInfoClient(dio: dio);
 }
 
 void main() {
   group('AppInfoClient.getVersions', () {
-    test('parses the Openlyst latest-version response', () async {
+    test('parses versioned GitLab releases', () async {
       final client = await _client();
       final versions = await client.getVersions(force: true);
 
@@ -106,21 +114,75 @@ void main() {
       final release = versions.single;
       expect(release.version, Version.parse('11.0.0'));
       expect(release.name, '11.0.0');
-      expect(release.date, DateTime.parse('2026-08-27'));
+      expect(release.date, DateTime.parse('2026-08-27T00:00:00Z'));
       expect(release.binaries, containsAll(['apk', 'ipa']));
     });
 
-    test('uses localizedDescription for the version description', () async {
+    test('uses the GitLab releases endpoint', () async {
+      final requests = <String>[];
+      final client = await _client(requests: requests);
+      await client.getVersions(force: true);
+
+      expect(
+        requests.single,
+        'https://gitlab.com/api/v4/projects/Openlyst%2Fklit/releases',
+      );
+    });
+
+    test('uses the release description for the version description', () async {
       final client = await _client(
-        body: _apiResponse(description: 'changelog text'),
+        body: _gitlabReleases(description: 'changelog text'),
       );
       final versions = await client.getVersions(force: true);
 
       expect(versions.single.description, 'changelog text');
     });
 
-    test('throws when the API reports failure', () async {
-      final client = await _client(body: {'success': false});
+    test('ignores non-version releases', () async {
+      final body = [
+        {
+          'tag_name': 'nightly',
+          'name': 'Nightly',
+          'description': '',
+          'released_at': '2026-09-01T00:00:00Z',
+          'assets': {'links': []},
+        },
+        ..._gitlabReleases(),
+      ];
+      final client = await _client(body: body);
+      final versions = await client.getVersions(force: true);
+
+      expect(versions, hasLength(1));
+      expect(versions.single.version, Version.parse('11.0.0'));
+    });
+
+    test('ignores prerelease tags', () async {
+      final body = [
+        {
+          'tag_name': 'v12.0.0-beta.1',
+          'name': 'Beta',
+          'description': '',
+          'released_at': '2026-09-01T00:00:00Z',
+          'assets': {'links': []},
+        },
+        ..._gitlabReleases(),
+      ];
+      final client = await _client(body: body);
+      final versions = await client.getVersions(force: true);
+
+      expect(versions, hasLength(1));
+      expect(versions.single.version, Version.parse('11.0.0'));
+    });
+
+    test('throws when no versioned release exists', () async {
+      final client = await _client(
+        body: [
+          {
+            'tag_name': 'nightly',
+            'assets': {'links': []},
+          },
+        ],
+      );
 
       expect(
         () => client.getVersions(force: true),
@@ -128,10 +190,8 @@ void main() {
       );
     });
 
-    test('throws when the version is missing', () async {
-      final body = _apiResponse()
-        ..['data'] = {'date': '2026-08-27'};
-      final client = await _client(body: body);
+    test('throws when the API response is not a release list', () async {
+      final client = await _client(body: {'message': 'not found'});
 
       expect(
         () => client.getVersions(force: true),
@@ -164,25 +224,27 @@ void main() {
     });
 
     test('does not throw when the build number is empty', () async {
-      // Desktop builds without a pubspec build number report ''.
       final client = await _client(buildNumber: '');
       final versions = await client.getNewVersions(force: true);
 
       expect(versions, hasLength(1));
     });
 
-    test('does not throw when version already contains build metadata', () async {
-      final client = await _client(version: '10.0.0+5');
-      final versions = await client.getNewVersions(force: true);
+    test(
+      'does not throw when version already contains build metadata',
+      () async {
+        final client = await _client(version: '10.0.0+5');
+        final versions = await client.getNewVersions(force: true);
 
-      expect(versions, hasLength(1));
-    });
+        expect(versions, hasLength(1));
+      },
+    );
 
     test('hides releases newer than 7 days for store installs', () async {
       final recent = DateTime.now().subtract(const Duration(days: 1));
       final client = await _client(
         source: Source.IS_INSTALLED_FROM_PLAY_STORE,
-        body: _apiResponse(date: recent.toIso8601String()),
+        body: _gitlabReleases(date: recent.toIso8601String()),
       );
       final versions = await client.getNewVersions(force: true);
 
@@ -193,7 +255,7 @@ void main() {
       final old = DateTime.now().subtract(const Duration(days: 30));
       final client = await _client(
         source: Source.IS_INSTALLED_FROM_PLAY_STORE,
-        body: _apiResponse(date: old.toIso8601String()),
+        body: _gitlabReleases(date: old.toIso8601String()),
       );
       final versions = await client.getNewVersions(force: true);
 
@@ -207,13 +269,14 @@ void main() {
       final client = await _client();
       final url = await client.getDownloadUrl();
 
-      expect(url, 'https://example.com/kilt-linux-x64.AppImage');
+      expect(
+        url,
+        'https://gitlab.com/Openlyst/klit/-/releases/v11.0.0/downloads/kilt-linux-x86_64-11.0.0-2026-08-27.AppImage',
+      );
     });
 
-    test('returns null when downloads are disabled', () async {
-      final client = await _client(
-        body: _apiResponse(downloadsDisabled: true),
-      );
+    test('returns null when the platform has no matching asset', () async {
+      final client = await _client(body: _gitlabReleases(includeAssets: false));
       final url = await client.getDownloadUrl();
 
       expect(url, isNull);
