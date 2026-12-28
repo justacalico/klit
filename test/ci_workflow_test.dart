@@ -124,6 +124,7 @@ void main() {
 
     expect(sync, contains('--json body -q .body'));
     expect(sync, contains(r'--notes "$RELEASE_BODY"'));
+    expect(sync, contains(r'if [ "$file" = "SHA256SUMS.txt" ]; then'));
   });
 
   test('retired services and nightly automation are absent', () {

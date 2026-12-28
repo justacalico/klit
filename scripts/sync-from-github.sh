@@ -42,7 +42,14 @@ fi
 
 # Generate checksums.
 cd release-assets
-sha256sum -- * > "$PROJECT_DIR/SHA256SUMS.txt"
+files=()
+for file in *; do
+  if [ "$file" = "SHA256SUMS.txt" ]; then
+    continue
+  fi
+  files+=("$file")
+done
+sha256sum -- "${files[@]}" > "$PROJECT_DIR/SHA256SUMS.txt"
 cd "$PROJECT_DIR"
 cp SHA256SUMS.txt release-assets/
 
