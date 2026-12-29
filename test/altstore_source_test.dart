@@ -12,18 +12,51 @@ Future<Directory> _createIpa() async {
     '-c',
     '''
 import plistlib
+import struct
 import sys
 import zipfile
+
+def signed_macho(entitlements):
+    payload = plistlib.dumps(entitlements)
+    blob = struct.pack('>II', 0xFADE7171, 8 + len(payload)) + payload
+    index = struct.pack('>II', 5, 20)
+    signature = struct.pack('>III', 0xFADE0CC0, 20 + len(blob), 1) + index + blob
+    header = struct.pack('<IIIIIIII', 0xFEEDFACF, 0x0100000C, 0, 2, 1, 16, 0, 0)
+    command = struct.pack('<IIII', 0x1D, 16, 48, len(signature))
+    return header + command + signature
+
 info = {
     'CFBundleIdentifier': 'gitlab.openlyst.kilt',
     'CFBundleShortVersionString': '13.0.1',
     'CFBundleVersion': '200',
+    'CFBundleExecutable': 'Kilt',
     'MinimumOSVersion': '15.0',
     'NSFaceIDUsageDescription': 'App can be locked with local authentication',
     'NSPhotoLibraryAddUsageDescription': 'Downloaded images will be saved in the gallery',
 }
+extension_info = {
+    'CFBundleIdentifier': 'gitlab.openlyst.kilt.Share',
+    'CFBundleName': 'ShareExtension',
+    'CFBundleExecutable': 'ShareExtension',
+    'NSCameraUsageDescription': 'Images can be scanned',
+}
+app_entitlements = {
+    'application-identifier': 'TEAM.gitlab.openlyst.kilt',
+    'com.apple.developer.team-identifier': 'TEAM',
+    'com.apple.developer.siri': True,
+    'get-task-allow': False,
+}
 with zipfile.ZipFile(sys.argv[1], 'w') as archive:
     archive.writestr('Payload/Kilt.app/Info.plist', plistlib.dumps(info))
+    archive.writestr('Payload/Kilt.app/Kilt', signed_macho(app_entitlements))
+    archive.writestr(
+        'Payload/Kilt.app/PlugIns/Share.appex/Info.plist',
+        plistlib.dumps(extension_info),
+    )
+    archive.writestr(
+        'Payload/Kilt.app/PlugIns/Share.appex/ShareExtension',
+        signed_macho({'com.apple.developer.networking.multicast': True}),
+    )
 ''',
     ipa,
   ]);
@@ -75,12 +108,18 @@ void main() {
       expect(app['bundleIdentifier'], 'gitlab.openlyst.kilt');
       expect(app['developerName'], 'Openlyst');
       final permissions = app['appPermissions'] as Map<String, dynamic>;
-      expect(permissions['entitlements'], isEmpty);
+      expect(permissions['entitlements'], [
+        'com.apple.developer.networking.multicast',
+        'com.apple.developer.siri',
+      ]);
       expect(
         permissions['privacy'],
-        containsPair(
-          'NSFaceIDUsageDescription',
-          'App can be locked with local authentication',
+        allOf(
+          containsPair(
+            'NSFaceIDUsageDescription',
+            'App can be locked with local authentication',
+          ),
+          containsPair('NSCameraUsageDescription', 'Images can be scanned'),
         ),
       );
 
