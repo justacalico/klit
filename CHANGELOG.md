@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v13.0.2 - 2026-12-29
+#### Bug Fixes
+- 按 AltStore 规则提取权限 - (60231ac) - HttpAnimations
+
+- - -
+
 
 # 13.0.1
 - Fixed video and animated image playback stutter: hardware acceleration is enabled again on Linux and Windows, video output is decoded at display size, looping seeks back to the start instead of reopening the network stream, and GIF, animated WebP, and animated PNG files play through the native video player with static thumbnails in grids ([!95](https://gitlab.com/Openlyst/klit/-/merge_requests/95))
