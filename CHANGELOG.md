@@ -4,7 +4,7 @@ All notable changes to this project will be documented in this file. See [conven
 - - -
 
 # 13.0.1
-- Added a standalone landing page with an interactive app preview, direct download links for every release artifact, and website tests in CI ([!99](https://gitlab.com/Openlyst/klit/-/merge_requests/99))
+- Added a standalone landing page published through GitLab Pages with an interactive app preview, direct download links for every release artifact, and website tests in CI ([!99](https://gitlab.com/Openlyst/klit/-/merge_requests/99))
 - Fixed video and animated image playback stutter: hardware acceleration is enabled again on Linux and Windows, video output is decoded at display size, looping seeks back to the start instead of reopening the network stream, and GIF, animated WebP, and animated PNG files play through the native video player with static thumbnails in grids ([!95](https://gitlab.com/Openlyst/klit/-/merge_requests/95))
 
 # 13.0.0

@@ -86,6 +86,24 @@ void main() {
     expect(trigger, isNot(contains('-F create_release')));
   });
 
+  test('gitlab pages deploys the landing site after main verification', () {
+    final gitlab = File('.gitlab-ci.yml').readAsStringSync();
+
+    expect(gitlab, contains('  - deploy\n'));
+    expect(gitlab, contains('\npages:\n'));
+    expect(gitlab, contains('  stage: deploy'));
+    expect(gitlab, contains('  needs: [github-main-verify]'));
+    expect(
+      gitlab,
+      contains(
+        r'    - if: $CI_PIPELINE_SOURCE == "push" && '
+        r'$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH',
+      ),
+    );
+    expect(gitlab, contains('    - cp -r website/. public/'));
+    expect(gitlab, contains('  artifacts:\n    paths:\n      - public'));
+  });
+
   test('android uses the Flutter template toolchain versions', () {
     final wrapper = File(
       'android/gradle/wrapper/gradle-wrapper.properties',

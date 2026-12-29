@@ -1,6 +1,7 @@
 stages:
   - sync
   - verify
+  - deploy
   - release
 
 variables:
@@ -58,6 +59,20 @@ github-main-verify:
         exit 1
       fi
       bash scripts/watch-github-run.sh "$RUN_ID"
+
+pages:
+  stage: deploy
+  tags: [linux-truenas]
+  image: alpine:3.19
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  needs: [github-main-verify]
+  script:
+    - mkdir -p public
+    - cp -r website/. public/
+  artifacts:
+    paths:
+      - public
 
 github-tag-verify:
   stage: verify
