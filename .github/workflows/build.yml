@@ -107,6 +107,10 @@ jobs:
       - name: Run tests with coverage
         run: flutter test --coverage --reporter expanded
 
+      - name: Run landing page tests
+        working-directory: website
+        run: npm test
+
       - name: Filter untestable files from coverage
         run: python3 scripts/filter_coverage.py
 

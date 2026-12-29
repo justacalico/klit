@@ -25,6 +25,12 @@ void main() {
     expect(workflow, isNot(contains('nightly')));
     expect(workflow, contains('FLUTTER_VERSION: "3.47.7"'));
     expect(workflow, contains('RANGE="origin/main..HEAD"'));
+    expect(workflow, contains('Run landing page tests'));
+    expect(workflow, contains('working-directory: website'));
+    expect(
+      workflow.indexOf('Run landing page tests'),
+      greaterThan(workflow.indexOf('Run tests with coverage')),
+    );
     expect(workflow, isNot(contains('origin/main...HEAD')));
   });
 
