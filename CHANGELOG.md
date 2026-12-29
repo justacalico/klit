@@ -2,6 +2,12 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v13.1.0 - 2026-12-29
+#### Features
+- 添加项目落地页 - (8340b19) - HttpAnimations
+
+- - -
+
 ## v13.0.2 - 2026-12-29
 #### Bug Fixes
 - 按 AltStore 规则提取权限 - (60231ac) - HttpAnimations

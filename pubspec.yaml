@@ -1,6 +1,6 @@
 name: kilt
 description: A proper e926 client.
-version: 13.0.2+1
+version: 13.1.0+2
 publish_to: none
 
 environment:
