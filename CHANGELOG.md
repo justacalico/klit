@@ -2,6 +2,19 @@
 All notable changes to this project will be documented in this file. See [conventional commits](https://www.conventionalcommits.org/) for commit guidelines.
 
 - - -
+## v13.2.0 - 2026-12-30
+#### Features
+- Web 版本移除 I Finished 和 PIN 锁定 - (cc46c71) - HttpAnimations
+- 添加 Web 应用入口 - (f3a5173) - HttpAnimations
+- 支持浏览器跨域代理 - (4b9d98f) - HttpAnimations
+- 适配浏览器平台能力 - (3fc4dc4) - HttpAnimations
+- 添加 Web 平台基础 - (a2cd8db) - HttpAnimations
+#### Bug Fixes
+- 修复浏览器数据库迁移 - (b809472) - HttpAnimations
+- 改善浏览器跨域错误 - (84f7ea3) - HttpAnimations
+
+- - -
+
 ## v13.1.0 - 2026-12-29
 #### Features
 - 添加项目落地页 - (8340b19) - HttpAnimations
