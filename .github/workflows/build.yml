@@ -49,7 +49,7 @@ jobs:
             {"target":"linux-arm64","os":"ubuntu-24.04-arm","artifact":"kilt-linux-arm64"},
             {"target":"windows","os":"windows-latest","artifact":"kilt-windows"},
             {"target":"macos","os":"macos-latest","artifact":"kilt-macos"},
-            {"target":"ios","os":"macos-latest","artifact":"kilt-ios"}
+            {"target":"ios","os":"macos-26-intel","artifact":"kilt-ios"}
           ]'
           matrix=$(echo "$targets" | jq -c '{include: .}')
           echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
