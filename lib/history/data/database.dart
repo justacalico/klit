@@ -7,9 +7,15 @@ import 'package:kilt/history/history.dart';
 import 'package:kilt/identity/data/database.dart';
 import 'package:kilt/shared/shared.dart';
 
-@TableIndex(name: 'histories_visited_at', columns: {#visitedAt})
-@TableIndex(name: 'histories_category_visited_at', columns: {#category, #visitedAt})
-@TableIndex(name: 'histories_type_visited_at', columns: {#type, #visitedAt})
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS histories_visited_at ON histories_table(visited_at)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS histories_category_visited_at ON histories_table(category, visited_at)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS histories_type_visited_at ON histories_table(type, visited_at)',
+)
 @UseRowClass(History, generateInsertable: true)
 class HistoriesTable extends Table {
   IntColumn get id => integer().autoIncrement()();

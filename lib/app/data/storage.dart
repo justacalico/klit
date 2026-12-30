@@ -34,7 +34,7 @@ class AppDatabase extends $AppDatabase {
     onCreate: (m) {
       return m.createAll().then((_) async {
         await customStatement('''
-          CREATE TRIGGER cleanup_orphan_follows
+          CREATE TRIGGER IF NOT EXISTS cleanup_orphan_follows
           AFTER DELETE ON follows_identities_table
           BEGIN
             DELETE FROM follows_table
@@ -44,7 +44,7 @@ class AppDatabase extends $AppDatabase {
                 WHERE follow = OLD.follow
               );
           END;
-          CREATE TRIGGER cleanup_orphan_histories
+          CREATE TRIGGER IF NOT EXISTS cleanup_orphan_histories
           AFTER DELETE ON histories_identities_table
           BEGIN
             DELETE FROM histories_table
