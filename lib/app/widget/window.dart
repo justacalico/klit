@@ -247,7 +247,7 @@ class _WindowProviderState extends SingleChildState<WindowProvider> {
     super.initState();
     initializeWindowManager().then((manager) {
       if (!mounted) return;
-      setState(() => this.manager = manager);
+      setState(() => this.manager = manager as WindowManager?);
     });
   }
 

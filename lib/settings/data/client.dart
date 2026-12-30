@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0
 
-import 'dart:ffi';
 import 'dart:io';
 
 import 'package:deep_pick/deep_pick.dart';
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart';
 import 'package:kilt/logs/logs.dart';
+import 'package:kilt/settings/data/architecture_unsupported.dart'
+    if (dart.library.ffi) 'package:kilt/settings/data/architecture_native.dart';
 import 'package:kilt/settings/settings.dart';
 import 'package:kilt/shared/shared.dart';
 import 'package:pub_semver/pub_semver.dart';
@@ -124,9 +125,9 @@ class AppInfoClient {
     );
 
     String? binary;
-    if (Platform.isAndroid) {
+    if (!kIsWeb && Platform.isAndroid) {
       binary = 'apk';
-    } else if (Platform.isIOS) {
+    } else if (!kIsWeb && Platform.isIOS) {
       binary = 'ipa';
     }
     if (binary != null) {
@@ -157,22 +158,22 @@ class AppInfoClient {
         return null;
       }
 
-      if (Platform.isAndroid) {
+      if (!kIsWeb && Platform.isAndroid) {
         return asset((name) => name.endsWith('.apk'));
       }
-      if (Platform.isIOS) {
+      if (!kIsWeb && Platform.isIOS) {
         return asset((name) => name.endsWith('.ipa'));
       }
-      if (Platform.isMacOS) {
+      if (!kIsWeb && Platform.isMacOS) {
         return asset((name) => name.contains('macos') && name.endsWith('.zip'));
       }
-      if (Platform.isWindows) {
+      if (!kIsWeb && Platform.isWindows) {
         return asset(
               (name) => name.contains('windows') && name.endsWith('.exe'),
             ) ??
             asset((name) => name.contains('windows') && name.endsWith('.zip'));
       }
-      if (Platform.isLinux) {
+      if (!kIsWeb && Platform.isLinux) {
         final arm64 = _arch == 'arm64';
         bool archMatch(String name) => arm64
             ? name.contains('aarch64') || name.contains('arm64')
@@ -190,15 +191,7 @@ class AppInfoClient {
     return null;
   }
 
-  /// The CPU architecture key used in release asset names.
-  static String get _arch => switch (Abi.current()) {
-    Abi.macosArm64 ||
-    Abi.iosArm64 ||
-    Abi.windowsArm64 ||
-    Abi.linuxArm64 ||
-    Abi.androidArm64 => 'arm64',
-    _ => 'x86_64',
-  };
+  static String get _arch => currentArchitecture();
 }
 
 class _GitLabRelease {

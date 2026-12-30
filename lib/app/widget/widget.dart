@@ -8,5 +8,5 @@ export 'loading.dart';
 export 'lock.dart';
 export 'notifications.dart';
 export 'provider.dart';
-export 'window.dart';
+export 'window_web.dart' if (dart.library.io) 'window.dart';
 export 'zoom.dart';
