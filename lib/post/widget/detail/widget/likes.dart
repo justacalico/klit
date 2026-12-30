@@ -347,7 +347,7 @@ List<Widget> _buildActionButtons({
           ),
         );
       case PostActionId.download:
-        if (post.file != null) {
+        if (post.file != null && PlatformCapabilities.supportsFileDownloads) {
           buttons.add(
             buildControlButton(
               keyId: action.key,
@@ -436,9 +436,8 @@ class _IFinishedButtonState extends State<_IFinishedButton> {
     final client = context.read<Client>();
     String? photoPath;
     final requestPhoto = widget.settings.iFinishedRequestPhoto.value;
-    if (requestPhoto) {
-      final isDesktop =
-          Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+    if (requestPhoto && PlatformCapabilities.hasFileSystem) {
+      final isDesktop = PlatformCapabilities.isDesktop;
       if (isDesktop) {
         final source = await _showPhotoSourceSheet(context);
         if (source == null) {

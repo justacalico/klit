@@ -4,6 +4,7 @@ import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:go_router/go_router.dart';
@@ -48,8 +49,7 @@ class FinishesPage extends StatelessWidget {
                 }
                 return _FinishesList(
                   finishes: list,
-                  onDelete: (id) =>
-                      client.finishes.deleteById(id),
+                  onDelete: (id) => client.finishes.deleteById(id),
                 );
               },
             ),
@@ -111,7 +111,10 @@ class _FinishesList extends StatelessWidget {
       child: LayoutBuilder(
         builder: (context, constraints) {
           final layout = TileLayout.of(context);
-          final crossAxisCount = (layout.crossAxisCount * 0.5).round().clamp(1, 8);
+          final crossAxisCount = (layout.crossAxisCount * 0.5).round().clamp(
+            1,
+            8,
+          );
           return GridView.builder(
             padding: defaultListPadding,
             gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
@@ -151,7 +154,9 @@ class _FinishTile extends StatelessWidget {
       builder: (context, postSnapshot) {
         final post = postSnapshot.data;
         final postThumb = post?.sample ?? post?.preview;
-        final hasFinishPhoto = finish.photoPath != null &&
+        final hasFinishPhoto =
+            !kIsWeb &&
+            finish.photoPath != null &&
             File(finish.photoPath!).existsSync();
         return Material(
           type: MaterialType.transparency,
@@ -199,13 +204,11 @@ class _FinishTile extends StatelessWidget {
                               Text(
                                 _formatDate(finish.finishedAt),
                                 overflow: TextOverflow.ellipsis,
-                                style: Theme.of(context)
-                                    .textTheme
-                                    .bodySmall
+                                style: Theme.of(context).textTheme.bodySmall
                                     ?.copyWith(
-                                      color: Theme.of(context)
-                                          .colorScheme
-                                          .onSurfaceVariant,
+                                      color: Theme.of(
+                                        context,
+                                      ).colorScheme.onSurfaceVariant,
                                     ),
                               ),
                             ],

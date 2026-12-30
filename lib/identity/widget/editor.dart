@@ -3,7 +3,6 @@
 import 'dart:io';
 
 import 'package:drift/isolate.dart';
-import 'package:drift/native.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kilt/app/app.dart';
@@ -11,6 +10,7 @@ import 'package:kilt/client/client.dart';
 import 'package:kilt/identity/identity.dart';
 import 'package:kilt/l10n/gen/app_localizations.dart';
 import 'package:kilt/shared/shared.dart';
+import 'package:sqlite3/common.dart' show SqliteException;
 
 Future<void> showIdentityEditorDialog({
   required BuildContext context,
@@ -138,7 +138,9 @@ class _IdentityEditorDialogState extends State<_IdentityEditorDialog> {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Text(
-                    isEditing ? l10n.identityEditAccount : l10n.identityAddAccount,
+                    isEditing
+                        ? l10n.identityEditAccount
+                        : l10n.identityAddAccount,
                     style: Theme.of(context).textTheme.titleLarge,
                   ),
                   const SizedBox(height: 12),
@@ -239,7 +241,9 @@ class _IdentityEditorDialogState extends State<_IdentityEditorDialog> {
                       FilledButton.icon(
                         onPressed: _saveAndTest,
                         icon: const Icon(Icons.check),
-                        label: Text(isEditing ? l10n.commonSave : l10n.commonAdd),
+                        label: Text(
+                          isEditing ? l10n.commonSave : l10n.commonAdd,
+                        ),
                       ),
                     ],
                   ),
@@ -472,7 +476,10 @@ class _HostFormFieldState extends State<HostFormField> {
               initialValue: isHttps,
               decoration: const InputDecoration(
                 border: OutlineInputBorder(),
-                contentPadding: EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+                contentPadding: EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 14,
+                ),
               ),
               items: const [
                 DropdownMenuItem(value: true, child: Text('https')),

@@ -3,6 +3,8 @@
 import 'dart:async';
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:kilt/logs/logs.dart';
 import 'package:kilt/settings/settings.dart';
@@ -13,7 +15,7 @@ import 'package:rxdart/rxdart.dart';
 export 'package:media_kit_video/media_kit_video.dart';
 
 VideoControllerConfiguration _videoControllerConfig() {
-  if (Platform.isMacOS) {
+  if (!kIsWeb && Platform.isMacOS) {
     return const VideoControllerConfiguration(
       enableHardwareAcceleration: false,
     );

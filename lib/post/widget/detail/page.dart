@@ -3,6 +3,7 @@
 import 'dart:io';
 import 'dart:math';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:kilt/client/client.dart';
@@ -205,7 +206,13 @@ class _PostDetailBody extends StatelessWidget {
           );
 
     final pageController = PostDetailPageControllerProvider.of(context);
-    if (pageController == null || ![Platform.isWindows, Platform.isMacOS, Platform.isLinux].any((e) => e)) {
+    if (pageController == null ||
+        kIsWeb ||
+        ![
+          Platform.isWindows,
+          Platform.isMacOS,
+          Platform.isLinux,
+        ].any((e) => e)) {
       return paddedImage;
     }
 
@@ -307,8 +314,7 @@ class _PostDetailBody extends StatelessWidget {
           return ValueListenableBuilder<bool>(
             valueListenable: settings.postActionBarFloatingMobile,
             builder: (context, floatingMobile, _) {
-              final showFloatingActions =
-                  hasLogin && floatingMobile;
+              final showFloatingActions = hasLogin && floatingMobile;
               final contentBottomPadding = showFloatingActions
                   ? floatingBarBottom + floatingBarHeight + 20
                   : kBottomNavigationBarHeight + 24;
@@ -387,7 +393,8 @@ class _PostDetailBody extends StatelessWidget {
 }
 
 class PostDetailPageControllerProvider extends InheritedWidget {
-  const PostDetailPageControllerProvider({super.key, 
+  const PostDetailPageControllerProvider({
+    super.key,
     required this.controller,
     required super.child,
   });

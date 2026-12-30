@@ -38,16 +38,18 @@ class _LogsPageState extends State<LogsPage> {
   Widget build(BuildContext context) {
     return LogPage(
       loader: loader,
-      onShowAll: () => Navigator.of(context).push(
-        MaterialPageRoute(
-          builder: (context) => LogFileList(
-            onSelected: (loader) {
-              setState(() => this.loader = loader);
-              Navigator.of(context).pop();
-            },
-          ),
-        ),
-      ),
+      onShowAll: !PlatformCapabilities.hasFileSystem
+          ? null
+          : () => Navigator.of(context).push(
+              MaterialPageRoute(
+                builder: (context) => LogFileList(
+                  onSelected: (loader) {
+                    setState(() => this.loader = loader);
+                    Navigator.of(context).pop();
+                  },
+                ),
+              ),
+            ),
     );
   }
 }

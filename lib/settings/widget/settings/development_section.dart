@@ -8,12 +8,20 @@ Widget buildDevelopmentSectionWrapper({
     valueListenable: settings.showDev,
     builder: (context, showDev, _) {
       if (!showDev) return const SizedBox.shrink();
-      return buildDevelopmentSection(context, settings: settings, hasLogs: hasLogs);
+      return buildDevelopmentSection(
+        context,
+        settings: settings,
+        hasLogs: hasLogs,
+      );
     },
   );
 }
 
-Widget buildDevelopmentSection(BuildContext context, {required Settings settings, required bool hasLogs}) {
+Widget buildDevelopmentSection(
+  BuildContext context, {
+  required Settings settings,
+  required bool hasLogs,
+}) {
   final l10n = AppLocalizations.of(context);
   return SettingsSection(
     title: l10n.settingsSectionDevelopment,
@@ -56,22 +64,23 @@ Widget buildDevelopmentSection(BuildContext context, {required Settings settings
               ),
             ),
           ),
-          CupertinoListTile(
-            leading: const SettingsLeadingIcon(
-              icon: CupertinoIcons.square_stack_3d_up,
-              color: Color(0xFF2C3E50),
+          if (PlatformCapabilities.hasFileSystem)
+            CupertinoListTile(
+              leading: const SettingsLeadingIcon(
+                icon: CupertinoIcons.square_stack_3d_up,
+                color: Color(0xFF2C3E50),
+              ),
+              title: Text(l10n.settingsDatabase),
+              trailing: const Icon(CupertinoIcons.chevron_forward, size: 18),
+              onTap: () {
+                HapticFeedback.selectionClick();
+                Navigator.of(context).push(
+                  CupertinoPageRoute(
+                    builder: (_) => const DatabaseManagementPage(),
+                  ),
+                );
+              },
             ),
-            title: Text(l10n.settingsDatabase),
-            trailing: const Icon(CupertinoIcons.chevron_forward, size: 18),
-            onTap: () {
-              HapticFeedback.selectionClick();
-              Navigator.of(context).push(
-                CupertinoPageRoute(
-                  builder: (_) => const DatabaseManagementPage(),
-                ),
-              );
-            },
-          ),
         ],
       ],
     ),
