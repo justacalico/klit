@@ -668,7 +668,15 @@
   "identityDuplicate": "You already have an identity under this host and username.",
   "identityHostUnavailable": "Host unavailable",
   "identityHostUnavailableBody": "It appears that {host} is not available!",
-  "identityWebProxyHelp": "Browsers can block these requests with CORS. Configure a CORS proxy in Settings, or use a browser extension that allows cross-origin requests.",
+  "identityBrowserConnectionBlocked": "Connection blocked",
+  "identityBrowserBlockedBody": "Your browser blocked the connection to {host}, or {host} is unavailable.",
+  "@identityBrowserBlockedBody": {
+    "placeholders": {
+      "host": {}
+    }
+  },
+  "identityConfigureWebProxy": "Configure CORS proxy",
+  "identityWebProxyHelp": "Allow cross-origin requests with a browser extension, or configure a CORS proxy below. Then retry the connection.",
   "@identityHostUnavailableBody": {
     "placeholders": {
       "host": {}

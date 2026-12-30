@@ -1,13 +1,46 @@
 part of '../settings.dart';
 
-Future<void> _editWebProxy(BuildContext context, Settings settings) async {
-  final l10n = AppLocalizations.of(context);
-  final controller = TextEditingController(
-    text: settings.webProxyTemplate.value ?? WebProxyConfig.environmentTemplate,
-  );
+Future<bool> editWebProxy(BuildContext context, Settings settings) async {
   final result = await showDialog<String>(
     context: context,
-    builder: (dialogContext) => AlertDialog(
+    builder: (dialogContext) => _WebProxyDialog(
+      initialValue:
+          settings.webProxyTemplate.value ?? WebProxyConfig.environmentTemplate,
+    ),
+  );
+  if (result == null) return false;
+  settings.webProxyTemplate.value = result;
+  return true;
+}
+
+class _WebProxyDialog extends StatefulWidget {
+  const _WebProxyDialog({required this.initialValue});
+
+  final String initialValue;
+
+  @override
+  State<_WebProxyDialog> createState() => _WebProxyDialogState();
+}
+
+class _WebProxyDialogState extends State<_WebProxyDialog> {
+  late final TextEditingController controller;
+
+  @override
+  void initState() {
+    super.initState();
+    controller = TextEditingController(text: widget.initialValue);
+  }
+
+  @override
+  void dispose() {
+    controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final l10n = AppLocalizations.of(context);
+    return AlertDialog(
       title: Text(l10n.settingsWebProxy),
       content: Column(
         mainAxisSize: MainAxisSize.min,
@@ -21,27 +54,21 @@ Future<void> _editWebProxy(BuildContext context, Settings settings) async {
             decoration: InputDecoration(
               hintText: l10n.settingsWebProxyHint,
             ),
-            onSubmitted: (value) =>
-                Navigator.of(dialogContext).pop(value.trim()),
+            onSubmitted: (value) => Navigator.of(context).pop(value.trim()),
           ),
         ],
       ),
       actions: [
         TextButton(
-          onPressed: () => Navigator.of(dialogContext).pop(),
+          onPressed: () => Navigator.of(context).pop(),
           child: Text(l10n.commonCancel),
         ),
         FilledButton(
-          onPressed: () =>
-              Navigator.of(dialogContext).pop(controller.text.trim()),
+          onPressed: () => Navigator.of(context).pop(controller.text.trim()),
           child: Text(l10n.commonSave),
         ),
       ],
-    ),
-  );
-  controller.dispose();
-  if (result != null) {
-    settings.webProxyTemplate.value = result;
+    );
   }
 }
 
@@ -115,7 +142,7 @@ Widget buildSecuritySection(BuildContext context, Settings settings) {
                 trailing: const Icon(CupertinoIcons.chevron_forward, size: 18),
                 onTap: () {
                   HapticFeedback.selectionClick();
-                  _editWebProxy(context, settings);
+                  editWebProxy(context, settings);
                 },
               );
             },

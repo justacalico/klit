@@ -668,7 +668,15 @@
   "identityDuplicate": "您已在此主机和用户名下拥有一个身份。",
   "identityHostUnavailable": "主机不可用",
   "identityHostUnavailableBody": "似乎 {host} 不可用！",
-  "identityWebProxyHelp": "浏览器可能会通过 CORS 阻止这些请求。请在设置中配置 CORS 代理，或使用允许跨域请求的浏览器扩展。",
+  "identityBrowserConnectionBlocked": "连接被阻止",
+  "identityBrowserBlockedBody": "您的浏览器阻止了与 {host} 的连接，或者 {host} 不可用。",
+  "@identityBrowserBlockedBody": {
+    "placeholders": {
+      "host": {}
+    }
+  },
+  "identityConfigureWebProxy": "配置 CORS 代理",
+  "identityWebProxyHelp": "使用允许跨域请求的浏览器扩展，或在下方配置 CORS 代理，然后重试连接。",
   "@identityHostUnavailableBody": {
     "placeholders": {
       "host": {}
