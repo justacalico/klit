@@ -8,6 +8,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kilt/app/app.dart';
 import 'package:kilt/app/routing/app_routes.dart';
 import 'package:kilt/client/client.dart';
 import 'package:kilt/finish/finish.dart';
@@ -23,7 +24,9 @@ class FinishesPage extends StatelessWidget {
   Widget build(BuildContext context) {
     final client = context.watch<Client>();
     final settings = context.watch<Settings>();
-    final enabled = settings.iFinishedEnabled.value;
+    final enabled =
+        PlatformCapabilities.supportsIFinished &&
+        settings.iFinishedEnabled.value;
     return AdaptiveScaffold(
       appBar: AppBar(
         title: const Text('Finishes'),

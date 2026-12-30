@@ -2,9 +2,12 @@ part of '../settings.dart';
 
 void showPostActionBarEditor(BuildContext context, Settings settings) {
   final l10n = AppLocalizations.of(context);
+  bool supportsAction(PostActionId action) =>
+      action != PostActionId.iFinished ||
+      PlatformCapabilities.supportsIFinished;
   final initial = PostActionPreferences.decode(
     settings.postActionBarActions.value,
-  );
+  ).where(supportsAction);
   final selected = <PostActionId>[...initial];
 
   showCupertinoModalPopup<void>(
@@ -14,6 +17,7 @@ void showPostActionBarEditor(BuildContext context, Settings settings) {
         builder: (context, setSheetState) {
           final available = PostActionId.values
               .where((action) => !selected.contains(action))
+              .where(supportsAction)
               .toList();
 
           return SafeArea(

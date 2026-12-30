@@ -54,7 +54,9 @@ bool _isPostActionAvailable(
   return switch (action) {
     PostActionId.download =>
       post.file != null && PlatformCapabilities.supportsFileDownloads,
-    PostActionId.iFinished => context.read<Settings>().iFinishedEnabled.value,
+    PostActionId.iFinished =>
+      PlatformCapabilities.supportsIFinished &&
+          context.read<Settings>().iFinishedEnabled.value,
     _ => true,
   };
 }

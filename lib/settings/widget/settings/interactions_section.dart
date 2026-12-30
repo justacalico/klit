@@ -99,22 +99,23 @@ Widget buildInteractionsSection(BuildContext context, Settings settings) {
             },
           ),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.iFinishedEnabled,
-          builder: (context, value, _) => SettingsSwitchTile(
-            leading: const SettingsLeadingIcon(
-              icon: CupertinoIcons.checkmark_circle,
-              color: Color(0xFF1ABC9C),
+        if (PlatformCapabilities.supportsIFinished)
+          ValueListenableBuilder<bool>(
+            valueListenable: settings.iFinishedEnabled,
+            builder: (context, value, _) => SettingsSwitchTile(
+              leading: const SettingsLeadingIcon(
+                icon: CupertinoIcons.checkmark_circle,
+                color: Color(0xFF1ABC9C),
+              ),
+              title: l10n.settingsIFinished,
+              subtitle: value
+                  ? l10n.settingsIFinishedDesc
+                  : l10n.settingsIFinishedOff,
+              value: value,
+              onChanged: (v) => settings.iFinishedEnabled.value = v,
             ),
-            title: l10n.settingsIFinished,
-            subtitle: value
-                ? l10n.settingsIFinishedDesc
-                : l10n.settingsIFinishedOff,
-            value: value,
-            onChanged: (v) => settings.iFinishedEnabled.value = v,
           ),
-        ),
-        if (PlatformCapabilities.hasFileSystem)
+        if (PlatformCapabilities.supportsIFinished)
           ValueListenableBuilder<bool>(
             valueListenable: settings.iFinishedEnabled,
             builder: (context, enabled, _) {

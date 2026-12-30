@@ -26,7 +26,9 @@ class _LockScreenState extends State<LockScreen> {
   bool get biometrics =>
       PlatformCapabilities.supportsBiometrics &&
       context.read<Settings>().biometricAuth.value;
-  String? get pin => context.read<Settings>().appPin.value;
+  String? get pin => PlatformCapabilities.supportsPinLock
+      ? context.read<Settings>().appPin.value
+      : null;
   bool get enabled => pin != null || biometrics;
   late bool locked = enabled;
 

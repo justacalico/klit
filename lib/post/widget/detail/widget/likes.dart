@@ -375,18 +375,20 @@ List<Widget> _buildActionButtons({
           ),
         );
       case PostActionId.iFinished:
-        final enabled = settings.iFinishedEnabled.value;
-        buttons.add(
-          _IFinishedButton(
-            post: post,
-            settings: settings,
-            theme: theme,
-            primary: primary,
-            iconColor: iconColor,
-            enabled: enabled,
-            buildControlButton: buildControlButton,
-          ),
-        );
+        if (PlatformCapabilities.supportsIFinished) {
+          final enabled = settings.iFinishedEnabled.value;
+          buttons.add(
+            _IFinishedButton(
+              post: post,
+              settings: settings,
+              theme: theme,
+              primary: primary,
+              iconColor: iconColor,
+              enabled: enabled,
+              buildControlButton: buildControlButton,
+            ),
+          );
+        }
     }
   }
   return buttons;

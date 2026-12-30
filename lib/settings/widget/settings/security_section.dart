@@ -147,28 +147,29 @@ Widget buildSecuritySection(BuildContext context, Settings settings) {
               );
             },
           ),
-        ValueListenableBuilder<String?>(
-          valueListenable: settings.appPin,
-          builder: (context, value, _) => SettingsSwitchTile(
-            leading: const SettingsLeadingIcon(
-              icon: CupertinoIcons.lock,
-              color: Color(0xFF34495E),
+        if (PlatformCapabilities.supportsPinLock)
+          ValueListenableBuilder<String?>(
+            valueListenable: settings.appPin,
+            builder: (context, value, _) => SettingsSwitchTile(
+              leading: const SettingsLeadingIcon(
+                icon: CupertinoIcons.lock,
+                color: Color(0xFF34495E),
+              ),
+              title: l10n.settingsPinLock,
+              subtitle: value != null
+                  ? l10n.settingsPinEnabled
+                  : l10n.settingsPinDisabled,
+              value: value != null,
+              onChanged: (enabled) async {
+                if (enabled) {
+                  final pin = await registerPin(context);
+                  if (pin != null) settings.appPin.value = pin;
+                } else {
+                  settings.appPin.value = null;
+                }
+              },
             ),
-            title: l10n.settingsPinLock,
-            subtitle: value != null
-                ? l10n.settingsPinEnabled
-                : l10n.settingsPinDisabled,
-            value: value != null,
-            onChanged: (enabled) async {
-              if (enabled) {
-                final pin = await registerPin(context);
-                if (pin != null) settings.appPin.value = pin;
-              } else {
-                settings.appPin.value = null;
-              }
-            },
           ),
-        ),
         if (PlatformCapabilities.supportsBiometrics)
           SubFuture<bool>(
             create: () => LocalAuthentication().getAvailableBiometrics().then(
