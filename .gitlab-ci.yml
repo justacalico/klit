@@ -63,13 +63,18 @@ github-main-verify:
 pages:
   stage: deploy
   tags: [linux-truenas]
-  image: alpine:3.19
+  image: gmeligio/flutter-web:3.47.7
   rules:
     - if: $CI_PIPELINE_SOURCE == "push" && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
   needs: [github-main-verify]
   script:
-    - mkdir -p public
+    - flutter pub get
+    - dart run build_runner build --delete-conflicting-outputs
+    - flutter gen-l10n
+    - bash scripts/build-web.sh /klit/app/
+    - mkdir -p public/app
     - cp -r website/. public/
+    - cp -r build/web/. public/app/
   artifacts:
     paths:
       - public

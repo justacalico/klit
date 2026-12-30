@@ -111,6 +111,9 @@ jobs:
         working-directory: website
         run: npm test
 
+      - name: Build web
+        run: bash scripts/build-web.sh /klit/app/
+
       - name: Filter untestable files from coverage
         run: python3 scripts/filter_coverage.py
 
