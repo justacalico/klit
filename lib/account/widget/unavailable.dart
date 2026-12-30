@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:kilt/account/account.dart';
 import 'package:kilt/app/app.dart';
@@ -38,6 +39,13 @@ class HostUnvailablePage extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 16),
+              if (kIsWeb) ...[
+                Text(
+                  l10n.identityWebProxyHelp,
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 16),
+              ],
               if (offerResolve &&
                   PlatformCapabilities.supportsWebViewLogin) ...[
                 Text(

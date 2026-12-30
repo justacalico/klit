@@ -125,6 +125,10 @@ class Settings extends NotifiedSettings {
     key: 'allowHttpHosts',
     initialValue: false,
   );
+  late final ValueNotifier<String?> webProxyTemplate = createSetting<String?>(
+    key: WebProxyConfig.preferenceKey,
+    initialValue: null,
+  );
   late final ValueNotifier<bool> iFinishedEnabled = createSetting<bool>(
     key: 'iFinishedEnabled',
     initialValue: false,

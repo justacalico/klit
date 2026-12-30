@@ -2,6 +2,7 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:kilt/account/account.dart';
 import 'package:kilt/client/client.dart';
@@ -43,22 +44,26 @@ class _AvailabilityCheckState extends State<AvailabilityCheck> {
         return;
       }
       final statusCode = e.response?.statusCode;
-      if (statusCode == null) return;
-      switch (statusCode) {
-        case HttpStatus.serviceUnavailable:
-          logger.warning('Client is unavailable, attempting resolve!');
-          offerResolve = true;
-        case HttpStatus.forbidden:
-          logger.warning('Client has denied access! Failing silently...');
+      if (statusCode == null) {
+        if (!kIsWeb) return;
+        offerResolve = false;
+      } else {
+        switch (statusCode) {
+          case HttpStatus.serviceUnavailable:
+            logger.warning('Client is unavailable, attempting resolve!');
+            offerResolve = true;
+          case HttpStatus.forbidden:
+            logger.warning('Client has denied access! Failing silently...');
           // This could potentially logout the user.
           // However, it might be returned during Cloudflare API blockages.
           // Logout the user, and if theyre already logged out, trigger Resolver?
-        case >= 500 && < 600:
-          logger.warning('Client is unavailable, resolve not possible!');
-          offerResolve = false;
-          return;
-        default:
-          logger.severe('Availability Check failed!', e, stacktrace);
+          case >= 500 && < 600:
+            logger.warning('Client is unavailable, resolve not possible!');
+            offerResolve = false;
+            return;
+          default:
+            logger.severe('Availability Check failed!', e, stacktrace);
+        }
       }
     }
 
