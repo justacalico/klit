@@ -34,6 +34,23 @@ void main() {
     expect(workflow, isNot(contains('origin/main...HEAD')));
   });
 
+  test('ios releases avoid the constrained macOS arm64 runner pool', () {
+    final workflow = File('.github/workflows/build.yml').readAsStringSync();
+
+    expect(
+      workflow,
+      contains(
+        '{"target":"macos","os":"macos-latest","artifact":"kilt-macos"}',
+      ),
+    );
+    expect(
+      workflow,
+      contains(
+        '{"target":"ios","os":"macos-26-intel","artifact":"kilt-ios"}',
+      ),
+    );
+  });
+
   test('release tags must match the pubspec version', () {
     final workflow = File('.github/workflows/build.yml').readAsStringSync();
 
