@@ -2,6 +2,8 @@
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_custom_tabs/flutter_custom_tabs.dart' as tabs;
 import 'package:go_router/go_router.dart';
@@ -16,7 +18,8 @@ import 'package:url_launcher/url_launcher.dart' as urls;
 
 Future<void> launch(String url) async {
   final uri = Uri.parse(url);
-  if ((Platform.isAndroid || Platform.isIOS) &&
+  if (!kIsWeb &&
+      (Platform.isAndroid || Platform.isIOS) &&
       ['e621.net', 'e926.net'].contains(uri.host)) {
     await tabs.launchUrl(
       uri,

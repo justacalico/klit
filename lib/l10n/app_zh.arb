@@ -171,7 +171,6 @@
   "commonHost": "主机",
   "commonUsername": "用户名",
   "commonApiKey": "API 密钥",
-  "commonCancelUpper": "取消",
   "aboutCheckForUpdate": "检查更新",
   "aboutCheckingForUpdates": "正在检查更新...",
   "feedsTitle": "订阅源",
@@ -610,6 +609,10 @@
   "settingsAllowHttpHosts": "允许 HTTP 主机",
   "settingsAllowHttpDesc": "http:// 用于本地或自托管（未加密）",
   "settingsHttpsOnly": "仅 https://",
+  "settingsWebProxy": "CORS 代理",
+  "settingsWebProxyDirect": "浏览器直接请求",
+  "settingsWebProxyHint": "https://proxy.example/?url=",
+  "settingsWebProxyWarning": "只使用你信任的代理。它可以看到账号凭据。",
   "settingsPinLock": "PIN 锁",
   "settingsPinEnabled": "PIN 已启用",
   "settingsPinDisabled": "PIN 已禁用",
@@ -665,6 +668,15 @@
   "identityDuplicate": "您已在此主机和用户名下拥有一个身份。",
   "identityHostUnavailable": "主机不可用",
   "identityHostUnavailableBody": "似乎 {host} 不可用！",
+  "identityBrowserConnectionBlocked": "连接被阻止",
+  "identityBrowserBlockedBody": "您的浏览器阻止了与 {host} 的连接，或者 {host} 不可用。",
+  "@identityBrowserBlockedBody": {
+    "placeholders": {
+      "host": {}
+    }
+  },
+  "identityConfigureWebProxy": "配置 CORS 代理",
+  "identityWebProxyHelp": "使用允许跨域请求的浏览器扩展，或在下方配置 CORS 代理，然后重试连接。",
   "@identityHostUnavailableBody": {
     "placeholders": {
       "host": {}

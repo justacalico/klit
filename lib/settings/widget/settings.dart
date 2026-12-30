@@ -4,6 +4,7 @@ import 'dart:async';
 import 'dart:io';
 
 import 'package:flutter/cupertino.dart';
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_colorpicker/flutter_colorpicker.dart'
@@ -34,14 +35,15 @@ part 'settings/post_action_bar_editor.dart';
 part 'settings/picker_sheet.dart';
 part 'settings/accent_color_sheet.dart';
 
-
 const String settingsSectionArgumentKey = 'settingsSection';
 const String settingsAccountsSectionValue = 'accounts';
 
 enum _AppLocaleChoice { system, en, zh }
 
 void openSettingsAccounts(BuildContext context) {
-  context.go('/settings?$settingsSectionArgumentKey=$settingsAccountsSectionValue');
+  context.go(
+    '/settings?$settingsSectionArgumentKey=$settingsAccountsSectionValue',
+  );
 }
 
 class SettingsPage extends ConsumerStatefulWidget {
@@ -115,7 +117,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
           final hasLogs = context.read<Logs?>() != null;
           final sections = <SettingsSectionEntry>[
-            SettingsSectionEntry(weight: 7, child: buildAccountsSection(context, _accountsSectionKey)),
+            SettingsSectionEntry(
+              weight: 7,
+              child: buildAccountsSection(context, _accountsSectionKey),
+            ),
             SettingsSectionEntry(weight: 4, child: buildUserSection(context)),
             SettingsSectionEntry(
               weight: 7,
@@ -136,7 +141,10 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
                 hasLogs: hasLogs,
               ),
             ),
-            const SettingsSectionEntry(weight: 3, child: SettingsAboutSection()),
+            const SettingsSectionEntry(
+              weight: 3,
+              child: SettingsAboutSection(),
+            ),
           ];
 
           return LayoutBuilder(
@@ -208,5 +216,4 @@ class _SettingsPageState extends ConsumerState<SettingsPage> {
 
     return (left, right);
   }
-
 }

@@ -18,6 +18,7 @@ test("index.html contains the revised landing page sections", () => {
   assert.match(html, /id="download"/);
   assert.match(html, /id="privacy"/);
   assert.match(html, /data-primary-download/);
+  assert.match(html, /href="\/klit\/app\/"/);
   assert.match(html, /type="module" src="\.\/script\.js"/);
 });
 

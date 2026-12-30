@@ -105,6 +105,7 @@ dependencies:
   saf_stream: ^4.0.1
   saf_util: ^3.1.0
   shared_preferences: ^2.5.4
+  sqlite3: ^3.4.0
 
 dev_dependencies:
   flutter_test:

@@ -3,6 +3,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
+import 'package:kilt/app/data/capabilities.dart';
 import 'package:kilt/app/routing/app_routes.dart';
 import 'package:kilt/client/client.dart';
 import 'package:kilt/post/post.dart';
@@ -60,8 +61,10 @@ class _MainShellState extends ConsumerState<MainShell> {
 
   void _syncFromRoute() {
     final settings = context.read<Settings>();
-    if (widget.location == AppRoutes.finishes &&
-        !settings.iFinishedEnabled.value) {
+    final finishesEnabled =
+        PlatformCapabilities.supportsIFinished &&
+        settings.iFinishedEnabled.value;
+    if (widget.location == AppRoutes.finishes && !finishesEnabled) {
       ref.read(navigationProvider.notifier).setPath(AppRoutes.home);
       if (!_queuedFinishesRedirect) {
         _queuedFinishesRedirect = true;
@@ -92,7 +95,9 @@ class _MainShellState extends ConsumerState<MainShell> {
         final showHistory = traits.writeHistory ?? false;
         return ValueListenableBuilder<bool>(
           valueListenable: settings.iFinishedEnabled,
-          builder: (context, showFinishes, _) {
+          builder: (context, enabled, _) {
+            final showFinishes =
+                enabled && PlatformCapabilities.supportsIFinished;
             if (showFinishes || widget.location != AppRoutes.finishes) {
               _queuedFinishesRedirect = false;
             }

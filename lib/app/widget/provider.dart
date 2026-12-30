@@ -9,6 +9,7 @@ library;
 
 import 'dart:io';
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_cache_manager/flutter_cache_manager.dart';
 import 'package:flutter_sub/flutter_sub.dart';
@@ -135,16 +136,25 @@ class CacheManagerProvider
     extends SubProvider<IdentityClient, BaseCacheManager> {
   CacheManagerProvider({super.child, super.builder})
     : super(
-        create: (context, client) => CacheManager(
-          Config(
-            DefaultCacheManager.key,
-            stalePeriod: const Duration(days: 1),
-            repo: JsonCacheInfoRepository(
-              databaseName: DefaultCacheManager.key,
-            ),
-            fileService: _IdentityHttpFileClient(client.identity),
-          ),
-        ),
+        create: (context, client) {
+          final fileService = _IdentityHttpFileClient(client.identity);
+          return CacheManager(
+            kIsWeb
+                ? Config(
+                    DefaultCacheManager.key,
+                    stalePeriod: const Duration(days: 1),
+                    fileService: fileService,
+                  )
+                : Config(
+                    DefaultCacheManager.key,
+                    stalePeriod: const Duration(days: 1),
+                    repo: JsonCacheInfoRepository(
+                      databaseName: DefaultCacheManager.key,
+                    ),
+                    fileService: fileService,
+                  ),
+          );
+        },
       );
 }
 
@@ -159,11 +169,11 @@ class _IdentityHttpFileClient extends HttpFileService {
     Map<String, String>? headers,
   }) async {
     return super.get(
-      url,
+      WebProxyConfig.rewrite(url),
       headers: {
         ...headers ?? {},
-        HttpHeaders.userAgentHeader: AppInfo.instance.userAgent,
-        ...?identity.headers,
+        if (!kIsWeb) HttpHeaders.userAgentHeader: AppInfo.instance.userAgent,
+        if (!kIsWeb) ...?identity.headers,
       },
     );
   }

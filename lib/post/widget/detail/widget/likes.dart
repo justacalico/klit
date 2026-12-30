@@ -347,7 +347,7 @@ List<Widget> _buildActionButtons({
           ),
         );
       case PostActionId.download:
-        if (post.file != null) {
+        if (post.file != null && PlatformCapabilities.supportsFileDownloads) {
           buttons.add(
             buildControlButton(
               keyId: action.key,
@@ -375,18 +375,20 @@ List<Widget> _buildActionButtons({
           ),
         );
       case PostActionId.iFinished:
-        final enabled = settings.iFinishedEnabled.value;
-        buttons.add(
-          _IFinishedButton(
-            post: post,
-            settings: settings,
-            theme: theme,
-            primary: primary,
-            iconColor: iconColor,
-            enabled: enabled,
-            buildControlButton: buildControlButton,
-          ),
-        );
+        if (PlatformCapabilities.supportsIFinished) {
+          final enabled = settings.iFinishedEnabled.value;
+          buttons.add(
+            _IFinishedButton(
+              post: post,
+              settings: settings,
+              theme: theme,
+              primary: primary,
+              iconColor: iconColor,
+              enabled: enabled,
+              buildControlButton: buildControlButton,
+            ),
+          );
+        }
     }
   }
   return buttons;
@@ -436,9 +438,8 @@ class _IFinishedButtonState extends State<_IFinishedButton> {
     final client = context.read<Client>();
     String? photoPath;
     final requestPhoto = widget.settings.iFinishedRequestPhoto.value;
-    if (requestPhoto) {
-      final isDesktop =
-          Platform.isMacOS || Platform.isWindows || Platform.isLinux;
+    if (requestPhoto && PlatformCapabilities.hasFileSystem) {
+      final isDesktop = PlatformCapabilities.isDesktop;
       if (isDesktop) {
         final source = await _showPhotoSourceSheet(context);
         if (source == null) {

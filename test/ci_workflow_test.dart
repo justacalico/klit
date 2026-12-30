@@ -31,6 +31,11 @@ void main() {
       workflow.indexOf('Run landing page tests'),
       greaterThan(workflow.indexOf('Run tests with coverage')),
     );
+    expect(
+      workflow.indexOf('Build web'),
+      greaterThan(workflow.indexOf('Run landing page tests')),
+    );
+    expect(workflow, contains('bash scripts/build-web.sh /klit/app/'));
     expect(workflow, isNot(contains('origin/main...HEAD')));
   });
 
@@ -103,22 +108,52 @@ void main() {
     expect(trigger, isNot(contains('-F create_release')));
   });
 
-  test('gitlab pages deploys the landing site after main verification', () {
-    final gitlab = File('.gitlab-ci.yml').readAsStringSync();
+  test(
+    'gitlab pages deploys the landing site and web app after main verification',
+    () {
+      final gitlab = File('.gitlab-ci.yml').readAsStringSync();
 
-    expect(gitlab, contains('  - deploy\n'));
-    expect(gitlab, contains('\npages:\n'));
-    expect(gitlab, contains('  stage: deploy'));
-    expect(gitlab, contains('  needs: [github-main-verify]'));
-    expect(
-      gitlab,
-      contains(
-        r'    - if: $CI_PIPELINE_SOURCE == "push" && '
-        r'$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH',
-      ),
+      expect(gitlab, contains('  - deploy\n'));
+      expect(gitlab, contains('\npages:\n'));
+      expect(gitlab, contains('  stage: deploy'));
+      expect(gitlab, contains('  needs: [github-main-verify]'));
+      expect(
+        gitlab,
+        contains(
+          r'    - if: $CI_PIPELINE_SOURCE == "push" && '
+          r'$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH',
+        ),
+      );
+      expect(gitlab, contains('    - cp -r website/. public/'));
+      expect(gitlab, contains('  artifacts:\n    paths:\n      - public'));
+      expect(gitlab, contains('image: gmeligio/flutter-web:3.47.7'));
+      expect(gitlab, contains('bash scripts/build-web.sh /klit/app/'));
+      expect(gitlab, contains('cp -r build/web/. public/app/'));
+    },
+  );
+
+  test('web build script uses wasm and supports deployment configuration', () {
+    final script = File('scripts/build-web.sh').readAsStringSync();
+
+    expect(script, contains('flutter build'));
+    expect(script, contains('--wasm'));
+    expect(script, contains('--base-href'));
+    expect(script, contains('KILT_WEB_PROXY'));
+  });
+
+  test('drift web assets match the locked drift version', () {
+    const assetDriftVersion = '2.34.3';
+    final lines = File('pubspec.lock').readAsLinesSync();
+    final driftIndex = lines.indexOf('  drift:');
+    final versionIndex = lines.indexWhere(
+      (line) => line.startsWith('    version: '),
+      driftIndex,
     );
-    expect(gitlab, contains('    - cp -r website/. public/'));
-    expect(gitlab, contains('  artifacts:\n    paths:\n      - public'));
+
+    expect(driftIndex, greaterThan(0));
+    expect(lines[versionIndex], '    version: "$assetDriftVersion"');
+    expect(File('web/sqlite3.wasm').lengthSync(), greaterThan(100000));
+    expect(File('web/drift_worker.js').lengthSync(), greaterThan(100000));
   });
 
   test('android uses the Flutter template toolchain versions', () {

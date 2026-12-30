@@ -6,7 +6,7 @@ Widget buildInteractionsSection(BuildContext context, Settings settings) {
     title: l10n.settingsSectionInteractions,
     child: SettingsGroupCard(
       children: [
-        if (!Platform.isIOS)
+        if (PlatformCapabilities.supportsDownloadDirectories)
           ValueListenableBuilder<String?>(
             valueListenable: settings.downloadPath,
             builder: (context, value, _) => CupertinoListTile(
@@ -67,7 +67,9 @@ Widget buildInteractionsSection(BuildContext context, Settings settings) {
               color: Color(0xFF9B59B6),
             ),
             title: l10n.settingsAutoplayVideos,
-            subtitle: value ? l10n.settingsPlayAutomatically : l10n.settingsPlayOnTap,
+            subtitle: value
+                ? l10n.settingsPlayAutomatically
+                : l10n.settingsPlayOnTap,
             value: value,
             onChanged: (v) => settings.autoplayVideos.value = v,
           ),
@@ -97,42 +99,44 @@ Widget buildInteractionsSection(BuildContext context, Settings settings) {
             },
           ),
         ),
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.iFinishedEnabled,
-          builder: (context, value, _) => SettingsSwitchTile(
-            leading: const SettingsLeadingIcon(
-              icon: CupertinoIcons.checkmark_circle,
-              color: Color(0xFF1ABC9C),
-            ),
-            title: l10n.settingsIFinished,
-            subtitle: value
-                ? l10n.settingsIFinishedDesc
-                : l10n.settingsIFinishedOff,
-            value: value,
-            onChanged: (v) => settings.iFinishedEnabled.value = v,
-          ),
-        ),
-        ValueListenableBuilder<bool>(
-          valueListenable: settings.iFinishedEnabled,
-          builder: (context, enabled, _) {
-            if (!enabled) return const SizedBox.shrink();
-            return ValueListenableBuilder<bool>(
-              valueListenable: settings.iFinishedRequestPhoto,
-              builder: (context, value, _) => SettingsSwitchTile(
-                leading: const SettingsLeadingIcon(
-                  icon: CupertinoIcons.camera,
-                  color: Color(0xFF9B59B6),
-                ),
-                title: l10n.settingsRequestPhoto,
-                subtitle: value
-                    ? l10n.settingsRequestPhotoDesc
-                    : l10n.settingsRequestPhotoOff,
-                value: value,
-                onChanged: (v) => settings.iFinishedRequestPhoto.value = v,
+        if (PlatformCapabilities.supportsIFinished)
+          ValueListenableBuilder<bool>(
+            valueListenable: settings.iFinishedEnabled,
+            builder: (context, value, _) => SettingsSwitchTile(
+              leading: const SettingsLeadingIcon(
+                icon: CupertinoIcons.checkmark_circle,
+                color: Color(0xFF1ABC9C),
               ),
-            );
-          },
-        ),
+              title: l10n.settingsIFinished,
+              subtitle: value
+                  ? l10n.settingsIFinishedDesc
+                  : l10n.settingsIFinishedOff,
+              value: value,
+              onChanged: (v) => settings.iFinishedEnabled.value = v,
+            ),
+          ),
+        if (PlatformCapabilities.supportsIFinished)
+          ValueListenableBuilder<bool>(
+            valueListenable: settings.iFinishedEnabled,
+            builder: (context, enabled, _) {
+              if (!enabled) return const SizedBox.shrink();
+              return ValueListenableBuilder<bool>(
+                valueListenable: settings.iFinishedRequestPhoto,
+                builder: (context, value, _) => SettingsSwitchTile(
+                  leading: const SettingsLeadingIcon(
+                    icon: CupertinoIcons.camera,
+                    color: Color(0xFF9B59B6),
+                  ),
+                  title: l10n.settingsRequestPhoto,
+                  subtitle: value
+                      ? l10n.settingsRequestPhotoDesc
+                      : l10n.settingsRequestPhotoOff,
+                  value: value,
+                  onChanged: (v) => settings.iFinishedRequestPhoto.value = v,
+                ),
+              );
+            },
+          ),
       ],
     ),
   );

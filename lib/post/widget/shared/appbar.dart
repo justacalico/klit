@@ -52,8 +52,11 @@ bool _isPostActionAvailable(
   PostActionId action,
 ) {
   return switch (action) {
-    PostActionId.download => post.file != null,
-    PostActionId.iFinished => context.read<Settings>().iFinishedEnabled.value,
+    PostActionId.download =>
+      post.file != null && PlatformCapabilities.supportsFileDownloads,
+    PostActionId.iFinished =>
+      PlatformCapabilities.supportsIFinished &&
+          context.read<Settings>().iFinishedEnabled.value,
     _ => true,
   };
 }
@@ -188,8 +191,10 @@ Future<void> showPostMenuSheet(
   final anchorRect = RelativeRect.fromRect(
     Rect.fromPoints(
       anchorBox.localToGlobal(Offset.zero, ancestor: overlay),
-      anchorBox.localToGlobal(anchorBox.size.bottomRight(Offset.zero),
-          ancestor: overlay),
+      anchorBox.localToGlobal(
+        anchorBox.size.bottomRight(Offset.zero),
+        ancestor: overlay,
+      ),
     ),
     Offset.zero & overlay.size,
   );

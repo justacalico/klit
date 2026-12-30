@@ -171,7 +171,6 @@
   "commonHost": "Host",
   "commonUsername": "Username",
   "commonApiKey": "API key",
-  "commonCancelUpper": "CANCEL",
   "aboutCheckForUpdate": "Check for update",
   "aboutCheckingForUpdates": "Checking for updates...",
   "feedsTitle": "Feeds",
@@ -610,6 +609,10 @@
   "settingsAllowHttpHosts": "Allow HTTP hosts",
   "settingsAllowHttpDesc": "http:// for local or self-hosted (unencrypted)",
   "settingsHttpsOnly": "https:// only",
+  "settingsWebProxy": "CORS proxy",
+  "settingsWebProxyDirect": "Direct browser requests",
+  "settingsWebProxyHint": "https://proxy.example/?url=",
+  "settingsWebProxyWarning": "Only use a proxy you trust. It can see account credentials.",
   "settingsPinLock": "PIN lock",
   "settingsPinEnabled": "PIN enabled",
   "settingsPinDisabled": "PIN disabled",
@@ -665,6 +668,15 @@
   "identityDuplicate": "You already have an identity under this host and username.",
   "identityHostUnavailable": "Host unavailable",
   "identityHostUnavailableBody": "It appears that {host} is not available!",
+  "identityBrowserConnectionBlocked": "Connection blocked",
+  "identityBrowserBlockedBody": "Your browser blocked the connection to {host}, or {host} is unavailable.",
+  "@identityBrowserBlockedBody": {
+    "placeholders": {
+      "host": {}
+    }
+  },
+  "identityConfigureWebProxy": "Configure CORS proxy",
+  "identityWebProxyHelp": "Allow cross-origin requests with a browser extension, or configure a CORS proxy below. Then retry the connection.",
   "@identityHostUnavailableBody": {
     "placeholders": {
       "host": {}

@@ -7,10 +7,18 @@ import 'package:kilt/follow/follow.dart';
 import 'package:kilt/identity/data/database.dart';
 import 'package:kilt/shared/shared.dart';
 
-@TableIndex(name: 'follows_tags', columns: {#tags})
-@TableIndex(name: 'follows_updated', columns: {#updated})
-@TableIndex(name: 'follows_latest', columns: {#latest})
-@TableIndex(name: 'follows_unseen', columns: {#unseen})
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS follows_tags ON follows_table(tags)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS follows_updated ON follows_table(updated)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS follows_latest ON follows_table(latest)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS follows_unseen ON follows_table(unseen)',
+)
 @UseRowClass(Follow, generateInsertable: true)
 class FollowsTable extends Table {
   IntColumn get id => integer().autoIncrement()();

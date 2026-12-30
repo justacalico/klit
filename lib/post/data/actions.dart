@@ -205,7 +205,7 @@ extension PostVideoPlaying on Post {
       }
     }
 
-    return service.getVideo(closestUrl);
+    return service.getVideo(WebProxyConfig.rewrite(closestUrl));
   }
 }
 

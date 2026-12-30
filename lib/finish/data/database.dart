@@ -5,8 +5,12 @@ import 'package:kilt/finish/data/database.drift.dart';
 import 'package:kilt/finish/data/finish.dart';
 import 'package:kilt/identity/data/database.dart';
 
-@TableIndex(name: 'finishes_identity_finished_at', columns: {#identityId, #finishedAt})
-@TableIndex(name: 'finishes_post_id', columns: {#postId})
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS finishes_identity_finished_at ON finishes_table(identity_id, finished_at)',
+)
+@TableIndex.sql(
+  'CREATE INDEX IF NOT EXISTS finishes_post_id ON finishes_table(post_id)',
+)
 @UseRowClass(Finish, generateInsertable: true)
 class FinishesTable extends Table {
   IntColumn get id => integer().autoIncrement()();

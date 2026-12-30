@@ -410,7 +410,7 @@ class _CheckForUpdateButtonState extends State<_CheckForUpdateButton> {
     if (updater == null) return;
     if (_loading) return;
     setState(() => _loading = true);
-      final l10n = AppLocalizations.of(context);
+    final l10n = AppLocalizations.of(context);
     final messenger = ScaffoldMessenger.of(context);
     try {
       final newVersions = await updater.getNewVersions(force: true);
@@ -460,7 +460,9 @@ class _CheckForUpdateButtonState extends State<_CheckForUpdateButton> {
   @override
   Widget build(BuildContext context) {
     final updater = context.read<AppInfoClient?>();
-    if (updater == null) return const SizedBox.shrink();
+    if (updater == null || !PlatformCapabilities.supportsManualUpdates) {
+      return const SizedBox.shrink();
+    }
     final theme = Theme.of(context);
     final onTop = theme.colorScheme.onSurface;
     final l10n = AppLocalizations.of(context);
@@ -474,13 +476,17 @@ class _CheckForUpdateButtonState extends State<_CheckForUpdateButton> {
           child: Row(
             children: [
               Icon(
-                _loading ? CupertinoIcons.arrow_2_circlepath : CupertinoIcons.arrow_down_circle,
+                _loading
+                    ? CupertinoIcons.arrow_2_circlepath
+                    : CupertinoIcons.arrow_down_circle,
                 size: 22,
                 color: _loading ? onTop.withValues(alpha: 0.5) : onTop,
               ),
               const SizedBox(width: 12),
               Text(
-                _loading ? l10n.aboutCheckingForUpdates : l10n.aboutCheckForUpdate,
+                _loading
+                    ? l10n.aboutCheckingForUpdates
+                    : l10n.aboutCheckForUpdate,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: _loading ? onTop.withValues(alpha: 0.7) : onTop,
                   fontWeight: FontWeight.w500,
